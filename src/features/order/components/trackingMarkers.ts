@@ -34,40 +34,36 @@ export const HOTEL_PIN_URL = toDataUrl(pin(hotelArt));
 
 export const HOME_PIN_URL = toDataUrl(pin(homeArt));
 
-export const RIDER_ICON_URL = toDataUrl(`
-<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+/**
+ * Delivery partner marker: the scooter stays upright so it is always readable, and
+ * the arrow on the rim turns to the direction of travel (0 = north, 90 = east).
+ * Pass null when the direction isn't known yet.
+ */
+export const riderIconUrl = (heading: number | null) =>
+  toDataUrl(`
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 72 72">
   <defs>
     <filter id="ep-rider-s" x="-30%" y="-30%" width="160%" height="160%">
-      <feDropShadow dx="0" dy="2.5" stdDeviation="2.5" flood-color="#000" flood-opacity="0.3"/>
+      <feDropShadow dx="0" dy="1.5" stdDeviation="1.8" flood-color="#000" flood-opacity="0.28"/>
     </filter>
   </defs>
-  <circle cx="48" cy="48" r="38" fill="#10B981" opacity="0.3">
-    <animate attributeName="r" values="34;47" dur="1.6s" repeatCount="indefinite"/>
-    <animate attributeName="opacity" values="0.45;0" dur="1.6s" repeatCount="indefinite"/>
+  <circle cx="36" cy="36" r="28" fill="#10B981" opacity="0.3">
+    <animate attributeName="r" values="23;35" dur="1.6s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0.4;0" dur="1.6s" repeatCount="indefinite"/>
   </circle>
-  <circle cx="48" cy="48" r="35" fill="#FFFDF8" stroke="#0F3D2E" stroke-width="3.5" filter="url(#ep-rider-s)"/>
-  <g transform="translate(16 16)">
-    <path d="M8 55h48" stroke="#0F3D2E" stroke-opacity=".12" stroke-width="3" stroke-linecap="round"/>
-    <!-- food box -->
-    <rect x="4" y="19" width="19" height="19" rx="3.5" fill="#D9A441" stroke="#8C6415" stroke-width="1.6"/>
-    <path d="M10 24v4a2 2 0 0 0 4 0v-4M12 24v10M18 24c-2.6 1-2.6 6 0 6.5V34" fill="none" stroke="#FFF" stroke-width="1.6" stroke-linecap="round"/>
-    <!-- scooter body -->
-    <path d="M6 45c0-6 4-8 10-8h11l4 7h11l5-17h5l-1 18a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4z" fill="#0F3D2E"/>
-    <path d="M47 27l-2-6h9" fill="none" stroke="#0F3D2E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="53.5" cy="28" r="2.6" fill="#FACC15"/>
-    <!-- rider -->
-    <path d="M28 35l1-15c.3-4 3-6 6-5.5s5 3 4.500 6.500L38 29l6 4v10h-6v-7l-8-1z" fill="#10B981"/>
-    <path d="M36 19l8 5 5-3" fill="none" stroke="#059669" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="35" cy="7.5" r="8" fill="#D9A441" stroke="#8C6415" stroke-width="1.6"/>
-    <path d="M36 4.500h6.500c.8 2 .8 4.500 0 6.500H36a3.250 3.250 0 0 1 0-6.500z" fill="#0F3D2E"/>
-    <!-- wheels -->
-    <g fill="#1E293B">
-      <circle cx="15" cy="49" r="7.5"/>
-      <circle cx="48" cy="49" r="7.5"/>
-    </g>
-    <g fill="#E2E8F0">
-      <circle cx="15" cy="49" r="3.2"/>
-      <circle cx="48" cy="49" r="3.2"/>
-    </g>
+  ${
+    heading === null
+      ? ""
+      : `<path transform="rotate(${heading} 36 36)" d="M36 1.5 47.5 19h-23Z" fill="${GREEN}" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>`
+  }
+  <circle cx="36" cy="36" r="22" fill="${GREEN}" stroke="#FFFFFF" stroke-width="3" filter="url(#ep-rider-s)"/>
+  <g transform="translate(20.5 20.5) scale(0.65)" fill="#FFFFFF">
+    <rect x="3" y="14" width="14" height="13" rx="2.5"/>
+    <circle cx="11" cy="38" r="5.5" fill="none" stroke="#FFFFFF" stroke-width="3.5"/>
+    <circle cx="38" cy="38" r="5.5" fill="none" stroke="#FFFFFF" stroke-width="3.5"/>
+    <path d="M5 34c0-4 3-5.500 7-5.500h9l3 5h6.500l4-16h3.500l-.500 12c-3.500.500-6 3-6.500 6.500H17c-1-5-11-5-12-2z"/>
+    <path d="M31 17l-1.500-4.500H38" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="24" cy="7.500" r="4.500"/>
+    <path d="M19.500 27l.500-11c.200-2.500 2-4 4.200-3.800 2.200.200 3.600 2 3.300 4.300l-.500 4 5 3v8h-4v-5.500z"/>
   </g>
 </svg>`);

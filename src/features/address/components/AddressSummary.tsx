@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import axiosInstance from "@/lib/axios";
 import type { AddressData } from "../hook/useAddressHook";
+import { minutesToDoor, useDeliveryTimeSettings } from "@/features/order/deliveryTime";
 
 interface DeliveryEstimateData {
   distance_km: number;
@@ -28,6 +29,12 @@ const AddressSummary = ({
   const router = useRouter();
   const [estimate, setEstimate] = useState<DeliveryEstimateData | null>(null);
   const [isLoadingEstimate, setIsLoadingEstimate] = useState(false);
+  const timeSettings = useDeliveryTimeSettings();
+  // The estimate's distance is a straight line; roads are roughly 1.4x that
+  const etaMinutes =
+    timeSettings && estimate && estimate.is_within_radius !== false
+      ? minutesToDoor(timeSettings, (Number(estimate.distance_km) || 0) * 1.4, "pending")
+      : null;
 
   useEffect(() => {
     if (!selectedAddress) {
@@ -129,14 +136,16 @@ const AddressSummary = ({
           </div>
         )}
 
+        {etaMinutes !== null && (
         <div className="flex items-center justify-between gap-2 text-xs font-medium text-[#0F3D2E] bg-[#FDFBF7] p-3 rounded-xl border border-[#EADBCA]">
           <div className="flex items-center gap-2">
             <span className="text-base leading-none text-[#D9A441]">⚡</span>
             <span className="text-xs text-[#0F3D2E]">
-              <strong>30–35 mins</strong> Delivery from Empire Plaza Kitchen
+              <strong>{etaMinutes}–{etaMinutes + 5} mins</strong> Delivery from Empire Plaza Kitchen
             </span>
           </div>
         </div>
+        )}
 
         {(() => {
           const isOutOfRadius = Boolean(estimate && estimate.is_within_radius === false);

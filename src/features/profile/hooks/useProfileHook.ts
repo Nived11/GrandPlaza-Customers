@@ -61,6 +61,7 @@ export interface Order {
   packed_at?: string | null;
   packing_duration_mins?: number | null;
   address_change_count?: number;
+  review?: { rating: number; comment: string } | null;
 }
 
 export const useProfileHook = () => {

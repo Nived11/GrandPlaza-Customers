@@ -12,9 +12,9 @@ import type { AppDispatch } from "@/redux/store";
 export type PaymentMethod = "gpay" | "phonepe" | "paytm" | "upi_qr" | "card" | "netbanking" | "cod";
 
 /**
- * Puts the method the customer picked at the top of the Razorpay sheet.
- * The default methods stay visible below it, so the customer can still pay
- * another way if the chosen app is missing or fails.
+ * Opens the Razorpay sheet with only the method the customer picked. Razorpay's
+ * default list is hidden, otherwise it shows Google Pay etc. whatever was chosen.
+ * To pay another way, the customer closes the sheet and picks a different option.
  */
 const buildRazorpayDisplayConfig = (method: PaymentMethod) => {
   // UPI apps can only be opened directly on a phone; desktop gets Razorpay's UPI / QR screen.
@@ -39,7 +39,7 @@ const buildRazorpayDisplayConfig = (method: PaymentMethod) => {
     display: {
       blocks: { selected: { name: block.name, instruments: [block.instrument] } },
       sequence: ["block.selected"],
-      preferences: { show_default_blocks: true },
+      preferences: { show_default_blocks: false },
     },
   };
 };

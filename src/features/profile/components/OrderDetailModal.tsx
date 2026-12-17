@@ -21,6 +21,7 @@ import { getOrderDetailApi } from "../api/profileApi";
 import type { Order } from "../hooks/useProfileHook";
 import LiveOrderTrackingMap from "../../order/components/LiveOrderTrackingMap";
 import DeliveryAddressCard from "./DeliveryAddressCard";
+import OrderReviewCard from "./OrderReviewCard";
 
 interface OrderDetailModalProps {
   orderId: number | null;
@@ -236,6 +237,17 @@ export default function OrderDetailModal({
                 )}
               </section>
 
+              {order.status === "delivered" && (
+                <OrderReviewCard
+                  key={order.id}
+                  orderId={order.id}
+                  review={order.review ?? null}
+                  onSubmitted={(review) =>
+                    setOrder((prev) => (prev ? { ...prev, review } : null))
+                  }
+                />
+              )}
+
               {/* ==========================================================
                   HERO LIVE TRACKING MAP (Active for all non-completed orders)
                   ========================================================== */}
@@ -248,6 +260,7 @@ export default function OrderDetailModal({
                     deliveryLng={order.delivery_longitude}
                     deliveryBoy={order.delivery_boy}
                     orderStatus={order.status}
+                    orderCreatedAt={order.created_at}
                     onRiderMoved={refreshRiderPosition}
                     onStatusUpdate={(newStatus) =>
                       setOrder((prev) => (prev ? { ...prev, status: newStatus } : null))

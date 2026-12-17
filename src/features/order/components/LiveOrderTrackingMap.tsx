@@ -1,13 +1,14 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { ChevronRight, Phone, Loader2, MapPin, LocateFixed, Plus, Minus } from "lucide-react";
+import { ChevronRight, Clock, Phone, Loader2, MapPin, LocateFixed, Plus, Minus } from "lucide-react";
 import { ScooterIcon } from "./ScooterIcon";
 import { toast } from "sonner";
 import axiosInstance from "@/lib/axios";
 import { loadGoogleMaps } from "@/lib/loadGoogleMaps";
 import { getPusherClient } from "@/lib/pusherClient";
-import { HOTEL_PIN_URL, HOME_PIN_URL, RIDER_ICON_URL } from "./trackingMarkers";
+import { minutesToDoor, useDeliveryTimeSettings } from "../deliveryTime";
+import { HOTEL_PIN_URL, HOME_PIN_URL, riderIconUrl } from "./trackingMarkers";
 import type { DeliveryBoyInfo } from "@/features/profile/hooks/useProfileHook";
 
 interface LiveOrderTrackingMapProps {
@@ -17,6 +18,7 @@ interface LiveOrderTrackingMapProps {
   deliveryLng?: number | null;
   deliveryBoy?: DeliveryBoyInfo | null;
   orderStatus: string;
+  orderCreatedAt?: string | null;
   onStatusUpdate?: (newStatus: string) => void;
   onRiderMoved?: () => void;
 }
@@ -42,6 +44,27 @@ const MODERN_MAP_STYLES = [
   { featureType: "road", elementType: "labels.text.fill", stylers: [{ color: "#78716C" }] },
 ];
 
+type LatLng = { lat: number; lng: number };
+
+function distanceMeters(a: LatLng, b: LatLng) {
+  const rad = Math.PI / 180;
+  const h =
+    Math.sin(((b.lat - a.lat) * rad) / 2) ** 2 +
+    Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(((b.lng - a.lng) * rad) / 2) ** 2;
+  return 12742000 * Math.asin(Math.sqrt(h));
+}
+
+// Compass direction from a to b, rounded so tiny GPS wobble doesn't redraw the icon
+function bearing(a: LatLng, b: LatLng) {
+  const rad = Math.PI / 180;
+  const dLng = (b.lng - a.lng) * rad;
+  const y = Math.sin(dLng) * Math.cos(b.lat * rad);
+  const x =
+    Math.cos(a.lat * rad) * Math.sin(b.lat * rad) -
+    Math.sin(a.lat * rad) * Math.cos(b.lat * rad) * Math.cos(dLng);
+  return (Math.round(((Math.atan2(y, x) / rad + 360) % 360) / 10) * 10) % 360;
+}
+
 export default function LiveOrderTrackingMap({
   orderId,
   deliveryAddress,
@@ -49,6 +72,7 @@ export default function LiveOrderTrackingMap({
   deliveryLng,
   deliveryBoy,
   orderStatus,
+  orderCreatedAt,
   onStatusUpdate,
   onRiderMoved,
 }: LiveOrderTrackingMapProps) {
@@ -59,6 +83,20 @@ export default function LiveOrderTrackingMap({
   const destinationMarkerRef = useRef<any>(null);
   const storeMarkerRef = useRef<any>(null);
   const riderMarkerRef = useRef<any>(null);
+  // Once the customer pans or zooms, live updates must not move their view
+  const userMovedMapRef = useRef(false);
+  const glideFrameRef = useRef<number>(0);
+  const prevRiderCoordsRef = useRef<LatLng | null>(null);
+  const [heading, setHeading] = useState<number | null>(null);
+  const [trip, setTrip] = useState<{ km: number } | null>(null);
+  const timeSettings = useDeliveryTimeSettings();
+  // Re-render twice a minute so the countdown to pickup keeps moving
+  const [, setClock] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => setClock((n) => n + 1), 30000);
+    return () => clearInterval(timer);
+  }, []);
+  const etaMinutes = trip && timeSettings ? minutesToDoor(timeSettings, trip.km, orderStatus, orderCreatedAt) : null;
 
   const [isLoading, setIsLoading] = useState(true);
   const [riderCoords, setRiderCoords] = useState<{ lat: number; lng: number } | null>(
@@ -197,6 +235,15 @@ export default function LiveOrderTrackingMap({
         });
         mapInstanceRef.current = map;
 
+        userMovedMapRef.current = false;
+        const markUserMoved = () => {
+          userMovedMapRef.current = true;
+        };
+        map.addListener("dragstart", markUserMoved);
+        for (const type of ["wheel", "touchstart", "dblclick"]) {
+          mapContainerRef.current.addEventListener(type, markUserMoved, { passive: true, capture: true });
+        }
+
         // Anchored on the dot under the pin, which is where the route line ends
         const pinIcon = (url: string) => ({
           url,
@@ -253,6 +300,22 @@ export default function LiveOrderTrackingMap({
     };
   }, [destCoords]);
 
+  // Direction of travel, from the last two positions that are far enough apart
+  useEffect(() => {
+    if (!riderCoords) {
+      prevRiderCoordsRef.current = null;
+      setHeading(null);
+      return;
+    }
+    const prev = prevRiderCoordsRef.current;
+    if (!prev) {
+      prevRiderCoordsRef.current = riderCoords;
+    } else if (distanceMeters(prev, riderCoords) > 8) {
+      setHeading(bearing(prev, riderCoords));
+      prevRiderCoordsRef.current = riderCoords;
+    }
+  }, [riderCoords]);
+
   // 3. Delivery partner icon: shown as soon as a partner is assigned.
   // Until we have their GPS, the icon waits just below the hotel pin.
   useEffect(() => {
@@ -261,34 +324,55 @@ export default function LiveOrderTrackingMap({
     if (!mapReady || !map || !google) return;
 
     if (!riderId) {
+      cancelAnimationFrame(glideFrameRef.current);
       riderMarkerRef.current?.setMap(null);
       riderMarkerRef.current = null;
       return;
     }
 
     const icon = {
-      url: RIDER_ICON_URL,
-      scaledSize: new google.maps.Size(68, 68),
-      anchor: riderCoords ? new google.maps.Point(34, 34) : new google.maps.Point(34, -2),
+      url: riderIconUrl(riderCoords ? heading : null),
+      scaledSize: new google.maps.Size(58, 58),
+      anchor: riderCoords ? new google.maps.Point(29, 29) : new google.maps.Point(29, -2),
     };
-    const position = riderCoords || STORE_LOCATION;
+    const target = riderCoords || STORE_LOCATION;
     const title = deliveryBoy?.name ? `${deliveryBoy.name} (Delivery Partner)` : "Delivery Partner";
 
-    if (riderMarkerRef.current) {
-      riderMarkerRef.current.setOptions({ position, icon, title });
-    } else {
+    const marker = riderMarkerRef.current;
+    if (!marker) {
       riderMarkerRef.current = new google.maps.Marker({
-        position,
+        position: target,
         map,
         title,
         icon,
         zIndex: 30,
         optimized: false, // keeps the SVG pulse animation running
       });
+      return;
     }
-  }, [mapReady, riderId, riderCoords, deliveryBoy?.name]);
 
-  // Route: from the partner once the food is on the way, otherwise from the hotel.
+    marker.setOptions({ icon, title });
+
+    // Glide to the new position instead of jumping
+    cancelAnimationFrame(glideFrameRef.current);
+    const at = marker.getPosition();
+    const from = { lat: at.lat(), lng: at.lng() };
+    const startedAt = performance.now();
+    const step = (now: number) => {
+      const p = Math.min((now - startedAt) / 1200, 1);
+      const e = 1 - Math.pow(1 - p, 3);
+      marker.setPosition({
+        lat: from.lat + (target.lat - from.lat) * e,
+        lng: from.lng + (target.lng - from.lng) * e,
+      });
+      if (p < 1) glideFrameRef.current = requestAnimationFrame(step);
+    };
+    glideFrameRef.current = requestAnimationFrame(step);
+  }, [mapReady, riderId, riderCoords, heading, deliveryBoy?.name]);
+
+  useEffect(() => () => cancelAnimationFrame(glideFrameRef.current), []);
+
+  // Route + delivery time: from the partner once the food is on the way, otherwise from the hotel.
   const routeFromRider = orderStatus === "out_for_delivery" ? riderCoords : null;
   useEffect(() => {
     const map = mapInstanceRef.current;
@@ -297,10 +381,15 @@ export default function LiveOrderTrackingMap({
 
     let isCancelled = false;
     const start = routeFromRider || STORE_LOCATION;
-    const applyPath = (path: { lat: number; lng: number }[]) => {
+    const apply = (path: LatLng[], meters: number) => {
       if (isCancelled) return;
       routeCasingRef.current?.setPath(path);
       routePolylineRef.current?.setPath(path);
+      setTrip({ km: meters / 1000 });
+    };
+    const applyStraightLine = () => {
+      // No routing service: roads are ~1.4x the straight line
+      apply([start, destCoords], distanceMeters(start, destCoords) * 1.4);
     };
 
     fetch(
@@ -308,17 +397,19 @@ export default function LiveOrderTrackingMap({
     )
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (data?.code === "Ok" && data.routes?.[0]) {
-          applyPath(
-            data.routes[0].geometry.coordinates.map((c: [number, number]) => ({ lat: c[1], lng: c[0] }))
+        const route = data?.code === "Ok" ? data.routes?.[0] : null;
+        if (route) {
+          apply(
+            route.geometry.coordinates.map((c: [number, number]) => ({ lat: c[1], lng: c[0] })),
+            route.distance
           );
         } else {
-          applyPath([start, destCoords]);
+          applyStraightLine();
         }
       })
-      .catch(() => applyPath([start, destCoords]));
+      .catch(applyStraightLine);
 
-    fitMapBounds(map, google);
+    if (!userMovedMapRef.current) fitMapBounds(map, google);
 
     return () => {
       isCancelled = true;
@@ -389,6 +480,7 @@ export default function LiveOrderTrackingMap({
             type="button"
             onClick={() => {
               if (mapInstanceRef.current && (window as any).google) {
+                userMovedMapRef.current = false;
                 fitMapBounds(mapInstanceRef.current, (window as any).google);
               }
             }}
@@ -404,6 +496,7 @@ export default function LiveOrderTrackingMap({
             type="button"
             onClick={() => {
               if (mapInstanceRef.current) {
+                userMovedMapRef.current = true;
                 const z = mapInstanceRef.current.getZoom() || 15;
                 mapInstanceRef.current.setZoom(Math.min(z + 1, 20));
               }
@@ -420,6 +513,7 @@ export default function LiveOrderTrackingMap({
             type="button"
             onClick={() => {
               if (mapInstanceRef.current) {
+                userMovedMapRef.current = true;
                 const z = mapInstanceRef.current.getZoom() || 15;
                 mapInstanceRef.current.setZoom(Math.max(z - 1, 10));
               }
@@ -432,6 +526,40 @@ export default function LiveOrderTrackingMap({
           </button>
         </div>
       </div>
+
+      {trip && etaMinutes !== null && !["delivered", "cancelled"].includes(orderStatus) && (
+        <div className="flex items-center gap-3.5 rounded-3xl bg-brand-green-dark text-white p-4 shadow-[0_4px_20px_-6px_rgba(1,90,65,0.35)]">
+          <span className="w-11 h-11 rounded-full bg-white/15 flex items-center justify-center shrink-0">
+            <Clock size={22} />
+          </span>
+          <div className="min-w-0 flex-1">
+            {orderStatus === "out_for_delivery" ? (
+              <>
+                <p className="text-lg font-bold leading-tight">
+                  {routeFromRider && trip.km < 0.15 ? "Almost at your door" : `Arriving in about ${etaMinutes} min`}
+                </p>
+                <p className="text-xs text-white/75 mt-0.5">
+                  Expected by{" "}
+                  {new Date(Date.now() + etaMinutes * 60000).toLocaleTimeString("en-IN", {
+                    hour: "numeric",
+                    minute: "2-digit",
+                    hour12: true,
+                  }).toUpperCase()}
+                  {" · "}
+                  {trip.km.toFixed(1)} km {routeFromRider ? "away" : "from the kitchen"}
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="text-lg font-bold leading-tight">Arriving in about {etaMinutes} min</p>
+                <p className="text-xs text-white/75 mt-0.5">
+                  {trip.km.toFixed(1)} km from the kitchen. Your food is not picked up yet.
+                </p>
+              </>
+            )}
+          </div>
+        </div>
+      )}
 
       <div className="flex items-center gap-3.5 rounded-3xl bg-white border border-stone-100 p-3 pr-4 shadow-[0_4px_20px_-6px_rgba(1,90,65,0.12)]">
         <span className="w-16 h-16 rounded-full bg-[#E4F1E0] text-brand-green-dark flex items-center justify-center shrink-0">
