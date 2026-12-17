@@ -106,16 +106,10 @@ export default function PaymentSummary({
   };
 
   return (
-    <div className="bg-[#F7F2E8] border border-[#EADBCA] rounded-3xl p-6 shadow-[0_2px_10px_rgba(15,61,46,0.05)] space-y-5">
+    <div className="bg-white border border-[#EADBCA] rounded-3xl p-5 sm:p-6 shadow-[0_2px_10px_rgba(15,61,46,0.05)] space-y-5">
       {/* Header */}
       <div className="flex items-center justify-between pb-3 border-b border-[#EADBCA]">
-        <span className="text-[11px] font-bold uppercase tracking-wider text-stone-700 flex items-center gap-1.5">
-          <span className="text-[#D9A441]">✦</span> Payment Summary
-        </span>
-
-        <span className="text-[10px] font-bold text-[#0F3D2E] bg-white px-2.5 py-0.5 rounded-full border border-[#EADBCA]">
-          Step 3 of 3
-        </span>
+        <span className="text-sm font-semibold text-[#0F3D2E]">Order summary</span>
       </div>
 
       {/* Store Closed Warning */}
@@ -175,7 +169,7 @@ export default function PaymentSummary({
       <div className="bg-white rounded-2xl p-4 border border-[#EADBCA] shadow-sm space-y-2.5">
         <div className="flex items-center justify-between">
           <span className="text-[10px] font-bold uppercase tracking-widest text-[#78716C] flex items-center gap-1.5">
-            <span>👨‍🍳</span> Cooking / Packing Note
+            Cooking / Packing Note
           </span>
           <span className="text-[10px] text-stone-400 font-medium">Optional</span>
         </div>
@@ -274,7 +268,7 @@ export default function PaymentSummary({
           isStoreClosed
         }
         onClick={onPayNow}
-        className={`w-full py-4 px-6 rounded-full font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all duration-200 ${
+        className={`w-full py-4 px-6 rounded-full font-semibold text-sm flex items-center justify-center gap-2 transition-all duration-200 ${
           !isProcessing && selectedAddress && cartItems.length > 0 && !isOutOfRadius && !isStoreClosed && !isCalculatingFee
             ? "bg-[#0F3D2E] hover:bg-[#185843] text-white shadow-[0_8px_24px_-4px_rgba(15,61,46,0.09)] cursor-pointer active:scale-98"
             : isOutOfRadius || isStoreClosed

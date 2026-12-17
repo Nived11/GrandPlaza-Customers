@@ -12,6 +12,39 @@ import type { AppDispatch } from "@/redux/store";
 export type PaymentMethod = "gpay" | "phonepe" | "paytm" | "upi_qr" | "card" | "netbanking" | "cod";
 
 /**
+ * Puts the method the customer picked at the top of the Razorpay sheet.
+ * The default methods stay visible below it, so the customer can still pay
+ * another way if the chosen app is missing or fails.
+ */
+const buildRazorpayDisplayConfig = (method: PaymentMethod) => {
+  // UPI apps can only be opened directly on a phone; desktop gets Razorpay's UPI / QR screen.
+  const isMobile =
+    typeof navigator !== "undefined" && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const upiApp = (app: string) =>
+    isMobile ? { method: "upi", flows: ["intent"], apps: [app] } : { method: "upi" };
+
+  const blocks: Partial<Record<PaymentMethod, { name: string; instrument: object }>> = {
+    gpay: { name: "Pay with Google Pay", instrument: upiApp("google_pay") },
+    phonepe: { name: "Pay with PhonePe", instrument: upiApp("phonepe") },
+    paytm: { name: "Pay with Paytm", instrument: upiApp("paytm") },
+    upi_qr: { name: "Pay with UPI / QR", instrument: { method: "upi" } },
+    card: { name: "Pay with Card", instrument: { method: "card" } },
+    netbanking: { name: "Pay with Net Banking", instrument: { method: "netbanking" } },
+  };
+
+  const block = blocks[method];
+  if (!block) return undefined;
+
+  return {
+    display: {
+      blocks: { selected: { name: block.name, instruments: [block.instrument] } },
+      sequence: ["block.selected"],
+      preferences: { show_default_blocks: true },
+    },
+  };
+};
+
+/**
  * Dynamically loads Razorpay checkout script if not already on window
  */
 const loadRazorpayScript = (): Promise<boolean> => {
@@ -146,6 +179,7 @@ export const usePaymentHook = () => {
         name: "Empire Plaza",
         description: "Food Delivery Order",
         order_id: order_id,
+        config: buildRazorpayDisplayConfig(selectedMethod),
         prefill: {
           name: prefillUser.name,
           contact: prefillUser.contact,

@@ -10,7 +10,7 @@ import {
   type AddressPayload,
 } from "../api/AddressApi";
 import { extractErrorMessages } from "@/utils/extractErrorMessages";
-import { persistDeliveryLocation } from "./useDeliveryLocationHook";
+import { getStoredDeliveryLocation, persistDeliveryLocation } from "./useDeliveryLocationHook";
 
 export interface AddressData extends AddressPayload {
   id: number;
@@ -68,7 +68,9 @@ export const useAddressHook = () => {
             return matched;
           }
         }
+        const selectedId = getStoredDeliveryLocation()?.id;
         const defaultAddress =
+          addressList.find((item) => item.id === selectedId) ||
           addressList.find((item) => item.is_default) ||
           addressList[0] ||
           null;
@@ -203,6 +205,7 @@ export const useAddressHook = () => {
   // Select address
   const selectAddress = (address: AddressData) => {
     setSelectedAddress(address);
+    persistDeliveryLocation(address);
   };
 
   // Fetch addresses

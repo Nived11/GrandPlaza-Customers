@@ -118,7 +118,12 @@ const useDeliveryLocationHook = () => {
 
       const addresses = response || [];
 
+      // Keep the address the customer picked, as long as it still exists
+      const selectedId = getStoredDeliveryLocation()?.id;
       const defaultAddress =
+        addresses.find(
+          (address) => address.id === selectedId
+        ) ||
         addresses.find(
           (address) => address.is_default
         ) ||

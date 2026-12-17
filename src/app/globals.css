@@ -83,3 +83,12 @@ input:-webkit-autofill:active {
   font-weight: 700 !important;
   color: #0F3D2E !important;
 }
+/* iOS Safari zooms the page when a focused field has text smaller than 16px.
+   Unlayered on purpose, so it wins over Tailwind's text-* utilities. */
+@supports (-webkit-touch-callout: none) {
+  input:not(.text-lg):not(.text-xl):not(.text-2xl):not(.text-3xl),
+  textarea:not(.text-lg):not(.text-xl):not(.text-2xl):not(.text-3xl),
+  select:not(.text-lg):not(.text-xl):not(.text-2xl):not(.text-3xl) {
+    font-size: 16px;
+  }
+}

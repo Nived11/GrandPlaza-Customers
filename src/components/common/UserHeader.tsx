@@ -37,6 +37,7 @@ import {
 import ReservationModal from "@/features/reservation/ReservationMain";
 import { useSelector } from "react-redux";
 import { RootState } from "@/redux/store";
+import { shortPlaceName } from "@/utils/shortPlaceName";
 import useDeliveryLocationHook from "@/features/address/hook/useDeliveryLocationHook";
 import { useStoreStatus } from "@/hooks/useStoreStatus";
 import HeaderSearchDropdown from "./HeaderSearchDropdown";
@@ -76,10 +77,10 @@ export default function UserHeader() {
     loading: isLocationLoading,
   } = useDeliveryLocationHook();
 
-  const deliveryLocation =
-    location
-      ? `${location.city}${location.state ? `, ${location.state}` : ""}`
-      : "Select Location";
+  const deliveryLocation = location
+    ? shortPlaceName(location) || "Select Location"
+    : "Select Location";
+  const deliveryLabel = location?.address_type || "";
 
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
@@ -311,7 +312,11 @@ export default function UserHeader() {
             <div className="flex flex-col justify-center">
 
               <span className="text-gray-300 text-[10px] leading-tight">
-                Delivering to
+                {deliveryLabel ? (
+                  <span className="font-bold uppercase tracking-wider text-white">{deliveryLabel}</span>
+                ) : (
+                  "Delivering to"
+                )}
               </span>
 
               <div className="flex items-center gap-1">
@@ -613,12 +618,16 @@ export default function UserHeader() {
             <div className="flex flex-col justify-center">
 
               <span className="text-gray-300 text-[8px] leading-tight uppercase tracking-wider">
-                Location
+                {deliveryLabel ? (
+                  <span className="font-bold text-white">{deliveryLabel}</span>
+                ) : (
+                  "Location"
+                )}
               </span>
 
               <div className="flex items-center gap-1">
 
-                <span className="font-bold text-[var(--brand-gold)] text-[9px] truncate max-w-[100px]">
+                <span className="font-bold text-[var(--brand-gold)] text-[9px] truncate max-w-[82px]">
                   {isLocationLoading
                     ? "Detecting..."
                     : deliveryLocation}
