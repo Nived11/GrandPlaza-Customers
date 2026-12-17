@@ -393,7 +393,7 @@ export default function UserHeader() {
           </div>
         </div>
 
-        <div className="bg-brand-green-light h-16 px-4 lg:px-8 flex items-center justify-between shadow-sm overflow-hidden">
+        <div className={`bg-brand-green-light h-16 px-4 lg:px-8 flex items-center justify-between shadow-sm ${isSearchOpen && isSearchDropdownOpen && searchQuery.trim() ? "overflow-visible" : "overflow-hidden"}`}>
 
           <div
             className={`transition-all duration-500 ease-in-out hidden md:block ${
