@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Activity,
   ArrowLeft,
@@ -81,6 +81,18 @@ export default function OrderDetailModal({
       clearInterval(timer);
     };
   }, [orderId, loadedId, isActive]);
+
+  // A realtime ping says the rider moved: fetch the new position now (at most every 2.5s).
+  const lastRiderFetch = useRef(0);
+  const refreshRiderPosition = useCallback(() => {
+    if (orderId == null || Date.now() - lastRiderFetch.current < 2500) return;
+    lastRiderFetch.current = Date.now();
+    getOrderDetailApi(orderId)
+      .then((data: Order) => {
+        setOrder((prev) => (prev && prev.id === data.id ? data : prev));
+      })
+      .catch(() => {});
+  }, [orderId]);
 
   if (orderId == null) return null;
 
@@ -236,6 +248,7 @@ export default function OrderDetailModal({
                     deliveryLng={order.delivery_longitude}
                     deliveryBoy={order.delivery_boy}
                     orderStatus={order.status}
+                    onRiderMoved={refreshRiderPosition}
                     onStatusUpdate={(newStatus) =>
                       setOrder((prev) => (prev ? { ...prev, status: newStatus } : null))
                     }

@@ -18,6 +18,7 @@ interface LiveOrderTrackingMapProps {
   deliveryBoy?: DeliveryBoyInfo | null;
   orderStatus: string;
   onStatusUpdate?: (newStatus: string) => void;
+  onRiderMoved?: () => void;
 }
 
 // Empire Plaza Kitchen location (Kadavanthra, Kochi)
@@ -49,6 +50,7 @@ export default function LiveOrderTrackingMap({
   deliveryBoy,
   orderStatus,
   onStatusUpdate,
+  onRiderMoved,
 }: LiveOrderTrackingMapProps) {
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapInstanceRef = useRef<any>(null);
@@ -333,14 +335,13 @@ export default function LiveOrderTrackingMap({
     // Rider Location Broadcast
     const handleLocationUpdate = (data: {
       delivery_boy_id?: number;
-      latitude: number;
-      longitude: number;
-      active_order_ids?: number[];
+      is_gps_active?: boolean;
     }) => {
-      if (data.latitude == null || data.longitude == null) return;
-      if (deliveryBoy?.id && data.delivery_boy_id === deliveryBoy.id) {
-        setRiderCoords({ lat: data.latitude, lng: data.longitude });
-      }
+      // Coordinates are stripped from this public channel: a message for our rider
+      // only means "they moved", and the parent reads the new position from the API.
+      if (!deliveryBoy?.id || data.delivery_boy_id !== deliveryBoy.id) return;
+      if (data.is_gps_active === false) return;
+      onRiderMoved?.();
     };
 
     // Order Status Update
@@ -357,7 +358,7 @@ export default function LiveOrderTrackingMap({
       channel.unbind("delivery-location-updated", handleLocationUpdate);
       channel.unbind("order-status-updated", handleStatusUpdate);
     };
-  }, [orderId, deliveryBoy?.id, onStatusUpdate]);
+  }, [orderId, deliveryBoy?.id, onStatusUpdate, onRiderMoved]);
 
   return (
     <div className="w-full space-y-4">
