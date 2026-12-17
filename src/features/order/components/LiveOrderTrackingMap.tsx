@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Phone, Navigation, Loader2, MapPin, Bike, Crosshair, Sparkles, Plus, Minus } from "lucide-react";
 import { loadGoogleMaps } from "@/lib/loadGoogleMaps";
 import { getPusherClient } from "@/lib/pusherClient";
+import { HOTEL_PIN_URL, HOME_PIN_URL, RIDER_ICON_URL } from "./trackingMarkers";
 import type { DeliveryBoyInfo } from "@/features/profile/hooks/useProfileHook";
 
 interface LiveOrderTrackingMapProps {
@@ -37,85 +38,6 @@ const MODERN_MAP_STYLES = [
   { featureType: "road", elementType: "labels.text.fill", stylers: [{ color: "#78716C" }] },
 ];
 
-function getRiderBikeSvg(): string {
-  const svg = `
-  <svg xmlns="http://www.w3.org/2000/svg" width="60" height="72" viewBox="0 0 60 72">
-    <defs>
-      <filter id="cust-pin-shadow" x="-30%" y="-30%" width="160%" height="160%">
-        <feDropShadow dx="0" dy="3.5" stdDeviation="3" flood-color="#000000" flood-opacity="0.38"/>
-      </filter>
-      <linearGradient id="cust-pin-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#0F3D2E"/>
-        <stop offset="100%" stop-color="#062319"/>
-      </linearGradient>
-    </defs>
-
-    <!-- Pulsing Radar circle under needle tip -->
-    <circle cx="30" cy="64" r="7" fill="#059669" opacity="0.45">
-      <animate attributeName="r" from="3" to="12" dur="1.4s" repeatCount="indefinite"/>
-      <animate attributeName="opacity" from="0.9" to="0" dur="1.4s" repeatCount="indefinite"/>
-    </circle>
-
-    <!-- Map Pin Teardrop Shape -->
-    <path d="M30 4 C16 4 6 14 6 28 C6 41 26 61 29 64.2 C29.5 64.8 30.5 64.8 31 64.2 C34 61 54 41 54 28 C54 14 44 4 30 4 Z"
-          fill="url(#cust-pin-grad)"
-          stroke="#D4AF37"
-          stroke-width="2.2"
-          filter="url(#cust-pin-shadow)"/>
-
-    <!-- High-Contrast Crisp White Inner Disc -->
-    <circle cx="30" cy="27" r="19" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="0.8"/>
-
-    <!-- Delivery Scooter & Rider Graphic -->
-    <g transform="translate(13.5, 13)">
-      <!-- Amber Delivery Thermal Bag/Box -->
-      <rect x="1" y="7" width="9" height="9" rx="1.5" fill="#D97706" stroke="#92400E" stroke-width="0.7"/>
-      <path d="M1 11.5 H10" stroke="#FDE68A" stroke-width="1"/>
-      <circle cx="5.5" cy="9.2" r="1" fill="#FFFFFF"/>
-
-      <!-- Rider Helmet -->
-      <circle cx="17" cy="4" r="4" fill="#0F3D2E" stroke="#D4AF37" stroke-width="0.8"/>
-      <path d="M19 3.5 C20 4.2 20.5 5.5 19.5 6.5 L17.5 6.5" stroke="#38BDF8" stroke-width="1" stroke-linecap="round" fill="none"/>
-
-      <!-- Rider Jacket & Arm -->
-      <path d="M13.5 8 C14.5 7 18 7 19.5 10.5 L16 14 L12 12.5 Z" fill="#0F3D2E"/>
-      <path d="M17 10 L23 11.5" stroke="#0F3D2E" stroke-width="1.8" stroke-linecap="round"/>
-
-      <!-- Handlebar & Mirror -->
-      <path d="M22 9 L24.5 9" stroke="#334155" stroke-width="1.2" stroke-linecap="round"/>
-
-      <!-- Scooter Windshield & Front Cowl -->
-      <path d="M22.5 10.5 L27 13 L25 16.5 L22 15 Z" fill="#059669"/>
-      <!-- Headlight Yellow Glow -->
-      <path d="M27 13.5 L28.8 14.2" stroke="#FACC15" stroke-width="1.8" stroke-linecap="round"/>
-
-      <!-- Scooter Body & Footboard -->
-      <path d="M10 14.5 L15 16 L22 16 L20 19.5 L10 18 Z" fill="#059669"/>
-      <path d="M9.5 17.5 L22.5 17.5" stroke="#047857" stroke-width="1.2" stroke-linecap="round"/>
-
-      <!-- Fenders -->
-      <path d="M3 18 C3 15 9.5 15 9.5 18" stroke="#059669" stroke-width="1.6" fill="none"/>
-      <path d="M20.5 18 C20.5 15 27 15 27 18" stroke="#059669" stroke-width="1.6" fill="none"/>
-
-      <!-- Rear Wheel (Black Tire + White Rim + Gold Hub) -->
-      <circle cx="6.5" cy="19.5" r="4.2" fill="#1E293B" stroke="#0F172A" stroke-width="1.2"/>
-      <circle cx="6.5" cy="19.5" r="2.2" fill="#E2E8F0"/>
-      <circle cx="6.5" cy="19.5" r="0.9" fill="#D4AF37"/>
-
-      <!-- Front Wheel (Black Tire + White Rim + Gold Hub) -->
-      <circle cx="23.5" cy="19.5" r="4.2" fill="#1E293B" stroke="#0F172A" stroke-width="1.2"/>
-      <circle cx="23.5" cy="19.5" r="2.2" fill="#E2E8F0"/>
-      <circle cx="23.5" cy="19.5" r="0.9" fill="#D4AF37"/>
-    </g>
-
-    <!-- Top Status Badge -->
-    <rect x="18" y="1" width="24" height="8.5" rx="4.25" fill="#10B981" stroke="#FFFFFF" stroke-width="0.8"/>
-    <text x="30" y="7" font-family="system-ui, -apple-system, sans-serif" font-size="6" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="0.5">LIVE</text>
-  </svg>
-  `;
-  return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg.trim())}`;
-}
-
 export default function LiveOrderTrackingMap({
   orderId,
   deliveryAddress,
@@ -128,6 +50,7 @@ export default function LiveOrderTrackingMap({
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapInstanceRef = useRef<any>(null);
   const routePolylineRef = useRef<any>(null);
+  const routeCasingRef = useRef<any>(null);
   const destinationMarkerRef = useRef<any>(null);
   const storeMarkerRef = useRef<any>(null);
   const riderMarkerRef = useRef<any>(null);
@@ -140,6 +63,25 @@ export default function LiveOrderTrackingMap({
   );
   const [destCoords, setDestCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [mapError, setMapError] = useState<string | null>(null);
+  const [mapReady, setMapReady] = useState(0);
+
+  const riderId = deliveryBoy?.id;
+  const riderLat = deliveryBoy?.latitude;
+  const riderLng = deliveryBoy?.longitude;
+
+  // The order API is the only source of rider GPS (Pusher payloads are redacted).
+  // A stale fix comes back as null: keep the last known position in that case.
+  useEffect(() => {
+    if (riderLat == null || riderLng == null) return;
+    const lat = Number(riderLat);
+    const lng = Number(riderLng);
+    if (isNaN(lat) || isNaN(lng)) return;
+    setRiderCoords((prev) => (prev?.lat === lat && prev?.lng === lng ? prev : { lat, lng }));
+  }, [riderLat, riderLng]);
+
+  useEffect(() => {
+    if (!riderId) setRiderCoords(null);
+  }, [riderId]);
 
   // 1. Resolve Delivery Destination Coordinates (Use exact GPS coordinates if available!)
   useEffect(() => {
@@ -198,7 +140,10 @@ export default function LiveOrderTrackingMap({
       if (riderCoords) bounds.extend(riderCoords);
     }
 
-    map.fitBounds(bounds, { top: 60, bottom: 60, left: 50, right: 50 });
+    // Don't zoom in to building level when the home is very close to the hotel
+    map.setOptions({ maxZoom: 17 });
+    google.maps.event.addListenerOnce(map, "idle", () => map.setOptions({ maxZoom: 20 }));
+    map.fitBounds(bounds, { top: 100, bottom: 70, left: 60, right: 75 });
   };
 
   // 2. Initialize Map & Markers
@@ -232,112 +177,48 @@ export default function LiveOrderTrackingMap({
         });
         mapInstanceRef.current = map;
 
-        // Custom SVG Pin 1: Empire Plaza Kitchen
-        const storeIcon = {
-          url:
-            "data:image/svg+xml;charset=UTF-8," +
-            encodeURIComponent(`
-              <svg width="42" height="50" viewBox="0 0 42 50" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M21 0C9.4 0 0 9.4 0 21C0 33.6 18 48.5 20 49.5C20.6 49.8 21.4 49.8 22 49.5C24 48.5 42 33.6 42 21C42 9.4 32.6 0 21 0Z" fill="#0F3D2E" stroke="#D4AF37" stroke-width="2.5"/>
-                <circle cx="21" cy="20" r="11" fill="#FAF5EB"/>
-                <path d="M17 14v11M18.5 14v5M15.5 14v5M24 14c0 3-1.5 4.5-3 5v6" stroke="#0F3D2E" stroke-width="1.8" stroke-linecap="round"/>
-              </svg>
-            `),
-          scaledSize: new google.maps.Size(38, 46),
-          anchor: new google.maps.Point(19, 46),
-        };
+        const pinIcon = (url: string) => ({
+          url,
+          scaledSize: new google.maps.Size(48, 60),
+          anchor: new google.maps.Point(24, 56),
+        });
 
         const storeMarker = new google.maps.Marker({
           position: STORE_LOCATION,
           map,
           title: "Empire Plaza Kitchen",
-          icon: storeIcon,
+          icon: pinIcon(HOTEL_PIN_URL),
           zIndex: 10,
         });
         storeMarkerRef.current = storeMarker;
-
-        // Custom SVG Pin 2: Customer Destination (Home)
-        const destIcon = {
-          url:
-            "data:image/svg+xml;charset=UTF-8," +
-            encodeURIComponent(`
-              <svg width="42" height="50" viewBox="0 0 42 50" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M21 0C9.4 0 0 9.4 0 21C0 33.6 18 48.5 20 49.5C20.6 49.8 21.4 49.8 22 49.5C24 48.5 42 33.6 42 21C42 9.4 32.6 0 21 0Z" fill="#D9A441" stroke="#FFFFFF" stroke-width="2.5"/>
-                <circle cx="21" cy="20" r="11" fill="#FFFFFF"/>
-                <path d="M15 22v-4l6-4.5l6 4.5v4h-3.5v-3h-5v3h-3.5z" fill="#0F3D2E"/>
-              </svg>
-            `),
-          scaledSize: new google.maps.Size(38, 46),
-          anchor: new google.maps.Point(19, 46),
-        };
 
         const destMarker = new google.maps.Marker({
           position: destCoords,
           map,
           title: "Your Delivery Location",
-          icon: destIcon,
+          icon: pinIcon(HOME_PIN_URL),
           zIndex: 15,
         });
         destinationMarkerRef.current = destMarker;
 
-        // Custom SVG Pin 3: Delivery Partner (Live Bike Pin)
-        if (riderCoords) {
-          const riderIcon = {
-            url: getRiderBikeSvg(),
-            scaledSize: new google.maps.Size(56, 68),
-            anchor: new google.maps.Point(28, 65),
-          };
+        // Route line with a white outline so it stays readable over road labels
+        const lineOptions = { path: [], geodesic: true, strokeOpacity: 1, map };
+        routeCasingRef.current = new google.maps.Polyline({
+          ...lineOptions,
+          strokeColor: "#FFFFFF",
+          strokeWeight: 8,
+          zIndex: 1,
+        });
+        routePolylineRef.current = new google.maps.Polyline({
+          ...lineOptions,
+          strokeColor: "#0F3D2E",
+          strokeWeight: 4,
+          zIndex: 2,
+        });
 
-          const riderMarker = new google.maps.Marker({
-            position: riderCoords,
-            map,
-            title: deliveryBoy?.name ? `${deliveryBoy.name} (Delivery Partner)` : "Delivery Partner",
-            icon: riderIcon,
-            zIndex: 30,
-          });
-          riderMarkerRef.current = riderMarker;
-        }
-
-        // Draw connecting road route path
-        const startPoint = riderCoords || STORE_LOCATION;
-        const fetchAndApplyRoadRoute = async () => {
-          let roadPoints: { lat: number; lng: number }[] = [startPoint, destCoords];
-          try {
-            const res = await fetch(
-              `https://router.project-osrm.org/route/v1/driving/${startPoint.lng},${startPoint.lat};${destCoords.lng},${destCoords.lat}?overview=full&geometries=geojson`
-            );
-            if (res.ok) {
-              const data = await res.json();
-              if (data.code === "Ok" && data.routes && data.routes.length > 0) {
-                roadPoints = data.routes[0].geometry.coordinates.map((c: [number, number]) => ({
-                  lat: c[1],
-                  lng: c[0],
-                }));
-              }
-            }
-          } catch (err) {
-            console.warn("Road routing fetch failed, falling back to direct line:", err);
-          }
-
-          if (isCancelled) return;
-
-          if (routePolylineRef.current) {
-            routePolylineRef.current.setPath(roadPoints);
-          } else {
-            const routePath = new google.maps.Polyline({
-              path: roadPoints,
-              geodesic: true,
-              strokeColor: "#0F3D2E",
-              strokeOpacity: 0.85,
-              strokeWeight: 5,
-              map,
-            });
-            routePolylineRef.current = routePath;
-          }
-        };
-
-        fetchAndApplyRoadRoute();
-        fitMapBounds(map, google);
+        riderMarkerRef.current?.setMap(null);
+        riderMarkerRef.current = null;
+        setMapReady((n) => n + 1);
       })
       .catch((err) => {
         if (!isCancelled) {
@@ -351,58 +232,77 @@ export default function LiveOrderTrackingMap({
     };
   }, [destCoords]);
 
-  // 3. Move Rider Marker smoothly when coordinates update
+  // 3. Delivery partner icon: shown as soon as a partner is assigned.
+  // Until we have their GPS, the icon waits just below the hotel pin.
   useEffect(() => {
-    if (!riderCoords || !mapInstanceRef.current) return;
+    const map = mapInstanceRef.current;
+    const google = (window as any).google;
+    if (!mapReady || !map || !google) return;
 
-    loadGoogleMaps().then((google) => {
-      if (!mapInstanceRef.current) return;
+    if (!riderId) {
+      riderMarkerRef.current?.setMap(null);
+      riderMarkerRef.current = null;
+      return;
+    }
 
-      if (riderMarkerRef.current) {
-        riderMarkerRef.current.setPosition(riderCoords);
-      } else {
-        const riderIcon = {
-          url: getRiderBikeSvg(),
-          scaledSize: new google.maps.Size(56, 68),
-          anchor: new google.maps.Point(28, 65),
-        };
+    const icon = {
+      url: RIDER_ICON_URL,
+      scaledSize: new google.maps.Size(68, 68),
+      anchor: riderCoords ? new google.maps.Point(34, 34) : new google.maps.Point(34, -2),
+    };
+    const position = riderCoords || STORE_LOCATION;
+    const title = deliveryBoy?.name ? `${deliveryBoy.name} (Delivery Partner)` : "Delivery Partner";
 
-        const riderMarker = new google.maps.Marker({
-          position: riderCoords,
-          map: mapInstanceRef.current,
-          title: deliveryBoy?.name ? `${deliveryBoy.name} (Delivery Partner)` : "Delivery Partner",
-          icon: riderIcon,
-          zIndex: 30,
-        });
-        riderMarkerRef.current = riderMarker;
-      }
+    if (riderMarkerRef.current) {
+      riderMarkerRef.current.setOptions({ position, icon, title });
+    } else {
+      riderMarkerRef.current = new google.maps.Marker({
+        position,
+        map,
+        title,
+        icon,
+        zIndex: 30,
+        optimized: false, // keeps the SVG pulse animation running
+      });
+    }
+  }, [mapReady, riderId, riderCoords, deliveryBoy?.name]);
 
-      if (routePolylineRef.current && destCoords) {
-        fetch(
-          `https://router.project-osrm.org/route/v1/driving/${riderCoords.lng},${riderCoords.lat};${destCoords.lng},${destCoords.lat}?overview=full&geometries=geojson`
-        )
-          .then((res) => (res.ok ? res.json() : null))
-          .then((data) => {
-            if (data?.code === "Ok" && data.routes?.[0]) {
-              const roadPoints = data.routes[0].geometry.coordinates.map((c: [number, number]) => ({
-                lat: c[1],
-                lng: c[0],
-              }));
-              if (routePolylineRef.current) routePolylineRef.current.setPath(roadPoints);
-            } else if (routePolylineRef.current) {
-              routePolylineRef.current.setPath([riderCoords, destCoords]);
-            }
-          })
-          .catch(() => {
-            if (routePolylineRef.current) {
-              routePolylineRef.current.setPath([riderCoords, destCoords]);
-            }
-          });
-      }
+  // Route: from the partner once the food is on the way, otherwise from the hotel.
+  const routeFromRider = orderStatus === "out_for_delivery" ? riderCoords : null;
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    const google = (window as any).google;
+    if (!mapReady || !map || !google || !destCoords) return;
 
-      fitMapBounds(mapInstanceRef.current, google);
-    });
-  }, [riderCoords, destCoords, deliveryBoy?.name]);
+    let isCancelled = false;
+    const start = routeFromRider || STORE_LOCATION;
+    const applyPath = (path: { lat: number; lng: number }[]) => {
+      if (isCancelled) return;
+      routeCasingRef.current?.setPath(path);
+      routePolylineRef.current?.setPath(path);
+    };
+
+    fetch(
+      `https://router.project-osrm.org/route/v1/driving/${start.lng},${start.lat};${destCoords.lng},${destCoords.lat}?overview=full&geometries=geojson`
+    )
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.code === "Ok" && data.routes?.[0]) {
+          applyPath(
+            data.routes[0].geometry.coordinates.map((c: [number, number]) => ({ lat: c[1], lng: c[0] }))
+          );
+        } else {
+          applyPath([start, destCoords]);
+        }
+      })
+      .catch(() => applyPath([start, destCoords]));
+
+    fitMapBounds(map, google);
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [mapReady, routeFromRider, destCoords]);
 
   // 4. Pusher Real-time Location & Status Listener
   useEffect(() => {
@@ -418,10 +318,8 @@ export default function LiveOrderTrackingMap({
       longitude: number;
       active_order_ids?: number[];
     }) => {
-      const isTargetRider = deliveryBoy?.id && data.delivery_boy_id === deliveryBoy.id;
-      const isTargetOrder = Array.isArray(data.active_order_ids) && data.active_order_ids.includes(orderId);
-
-      if (isTargetRider || isTargetOrder || !deliveryBoy) {
+      if (data.latitude == null || data.longitude == null) return;
+      if (deliveryBoy?.id && data.delivery_boy_id === deliveryBoy.id) {
         setRiderCoords({ lat: data.latitude, lng: data.longitude });
       }
     };
@@ -445,7 +343,7 @@ export default function LiveOrderTrackingMap({
   return (
     <div className="w-full rounded-3xl overflow-hidden border border-[#EADBCA] bg-white shadow-[0_12px_36px_-6px_rgba(15,61,46,0.12)] flex flex-col">
       {/* 🌟 Interactive Live Map Container */}
-      <div className="relative w-full h-72 sm:h-84 md:h-96 bg-stone-100">
+      <div className="relative w-full h-[26rem] sm:h-[30rem] md:h-[34rem] bg-stone-100">
         {isLoading && (
           <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-stone-100/90 gap-2">
             <Loader2 size={26} className="animate-spin text-[#0F3D2E]" />
@@ -545,9 +443,6 @@ export default function LiveOrderTrackingMap({
               <h4 className="text-sm font-extrabold text-[#0F3D2E] truncate">
                 {deliveryBoy?.name || "Empire Plaza Delivery Fleet"}
               </h4>
-              <span className="text-[10px] font-black bg-[#D4AF37]/20 text-[#8C6415] border border-[#D4AF37]/40 px-2 py-0.5 rounded-full uppercase tracking-wider">
-                ★ 4.9 Verified
-              </span>
             </div>
             <p className="text-xs text-stone-500 font-medium truncate mt-0.5">
               {deliveryBoy

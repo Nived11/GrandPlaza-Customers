@@ -45,6 +45,30 @@ export default function PaymentMain() {
 
   const [specialInstructions, setSpecialInstructions] = useState("");
 
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const saved = sessionStorage.getItem("empire_special_instructions");
+      if (saved) setSpecialInstructions(saved);
+    }
+  }, []);
+
+  const handleSetSpecialInstructions = (val: string) => {
+    setSpecialInstructions(val);
+    if (typeof window !== "undefined") {
+      if (val.trim()) {
+        sessionStorage.setItem("empire_special_instructions", val);
+      } else {
+        sessionStorage.removeItem("empire_special_instructions");
+      }
+    }
+  };
+
+  useEffect(() => {
+    if (isSuccessModalOpen && typeof window !== "undefined") {
+      sessionStorage.removeItem("empire_special_instructions");
+    }
+  }, [isSuccessModalOpen]);
+
   const handlePayNow = async () => {
     if (!selectedAddress) return;
     await processPayment(selectedAddress.id, specialInstructions);
@@ -103,7 +127,7 @@ export default function PaymentMain() {
               selectedMethod={selectedMethod}
               isProcessing={isProcessing}
               specialInstructions={specialInstructions}
-              setSpecialInstructions={setSpecialInstructions}
+              setSpecialInstructions={handleSetSpecialInstructions}
               onPayNow={handlePayNow}
             />
           </aside>

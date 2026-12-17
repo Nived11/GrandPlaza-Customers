@@ -52,6 +52,14 @@ const HomeMain = () => {
         return;
       }
     }
+    if (banner?.name) {
+      router.push(`/menu?search=${encodeURIComponent(banner.name)}`);
+      return;
+    }
+    if (banner?.category) {
+      router.push(`/menu?category=${banner.category}`);
+      return;
+    }
     router.push("/menu");
   };
 

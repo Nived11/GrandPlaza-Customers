@@ -6,6 +6,7 @@ import axiosInstance from "@/lib/axios";
 export interface StoreStatusData {
   isOpen: boolean;
   isManuallyOpen: boolean;
+  isTemporarilyPaused: boolean;
   openingTime: string | null;
   closingTime: string | null;
   deliveryRadius: number;
@@ -29,6 +30,7 @@ export interface StoreStatusData {
 let globalStatus: StoreStatusData = {
   isOpen: true,
   isManuallyOpen: true,
+  isTemporarilyPaused: false,
   openingTime: null,
   closingTime: null,
   deliveryRadius: 0,
@@ -70,6 +72,7 @@ async function fetchGlobalStoreStatus(force = false): Promise<StoreStatusData> {
         const d = res.data;
         const isOpen = Boolean(d.isOpen ?? d.is_open ?? true);
         const isManuallyOpen = Boolean(d.isManuallyOpen ?? d.is_manually_open ?? true);
+        const isTemporarilyPaused = Boolean(d.isTemporarilyPaused ?? d.is_temporarily_paused ?? false);
         const openingTime = d.openingTime ?? d.opening_time ?? null;
         const closingTime = d.closingTime ?? d.closing_time ?? null;
         const deliveryRadius = Number(d.deliveryRadius ?? d.delivery_radius ?? 0);
@@ -97,6 +100,7 @@ async function fetchGlobalStoreStatus(force = false): Promise<StoreStatusData> {
         globalStatus = {
           isOpen,
           isManuallyOpen,
+          isTemporarilyPaused,
           openingTime,
           closingTime,
           deliveryRadius,

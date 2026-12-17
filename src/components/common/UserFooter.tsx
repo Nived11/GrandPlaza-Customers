@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { Phone, Mail, MapPin, Clock } from "lucide-react";
 import { 
   RiInstagramLine, 
@@ -18,8 +19,10 @@ import ReservationMain from "@/features/reservation/ReservationMain";
 
 export default function UserFooter() {
   const [isReservationOpen, setIsReservationOpen] =useState(false);
+  const pathname = usePathname();
+  const hideOnMobileCheckout = ["/cart", "/address", "/payment"].some((p) => pathname?.startsWith(p));
   return (
-    <footer className="w-full bg-[var(--brand-green-dark)] empire-geometric-bg pt-16 pb-24 md:pb-8 border-t border-[var(--brand-gold)]/20 relative z-10">
+    <footer className={`${hideOnMobileCheckout ? "hidden md:block " : ""}w-full bg-[var(--brand-green-dark)] empire-geometric-bg pt-16 pb-24 md:pb-8 border-t border-[var(--brand-gold)]/20 relative z-10`}>
       
       <div className="max-w-[1200px] mx-auto px-6 lg:px-8 relative">
         

@@ -45,6 +45,7 @@ const useRegister = () => {
         } else {
           toast.error("Unable to send verification SMS right now. Please try again.");
         }
+        return null;
       }
 
 

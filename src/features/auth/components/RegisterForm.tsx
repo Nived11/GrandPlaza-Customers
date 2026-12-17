@@ -109,9 +109,9 @@ const RegisterForm = ({
       return;
     }
 
-    // If cooldown is still active, route directly to OTP verification
+    // If cooldown is still active and confirmation exists in this session, route directly to OTP verification
     const remaining = getOtpRemainingCooldown(phoneNumber);
-    if (remaining > 0) {
+    if (remaining > 0 && typeof window !== "undefined" && window.firebaseConfirmationResult) {
       onSuccess(phoneNumber);
       return;
     }

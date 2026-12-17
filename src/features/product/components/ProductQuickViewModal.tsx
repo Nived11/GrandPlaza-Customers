@@ -347,16 +347,6 @@ const ProductQuickViewModal = ({
       return;
     }
 
-    /*
-     * Check if store is open.
-     */
-    if (!storeStatus.isOpen) {
-      toast.error(
-        "Empire Plaza is currently closed for online orders. Browsing is enabled, but new orders are paused until opening hours."
-      );
-      return;
-    }
-
     try {
       setIsAdding(true);
 
@@ -488,6 +478,11 @@ const ProductQuickViewModal = ({
           <img
             src={product.image || ""}
             alt={product.name}
+            style={{
+              objectPosition: product.image_position || "50% 50%",
+              transform: product.image_zoom && Number(product.image_zoom) !== 1 ? `scale(${product.image_zoom})` : undefined,
+              transformOrigin: product.image_position || "50% 50%",
+            }}
             className="h-full w-full object-cover"
           />
 
@@ -643,10 +638,12 @@ const ProductQuickViewModal = ({
           {/* BOTTOM ACTION */}
           <div className="shrink-0 border-t border-[#0F3D2E]/10 bg-white px-5 py-4 sm:px-6">
             {!storeStatus.isOpen && (
-              <div className="mb-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium flex items-center gap-2">
-                <span className="text-sm shrink-0">🔴</span>
+              <div className="mb-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium flex items-center gap-2">
+                <span className="text-sm shrink-0">🛒</span>
                 <span>
-                  <strong>Store Currently Closed:</strong> Empire Plaza is paused for online orders right now. Browsing the menu is available.
+                  {storeStatus.isTemporarilyPaused
+                    ? "Ordering is temporarily paused due to rush — you can still add items to your cart and checkout once we resume!"
+                    : "Store is currently closed — you can add items to your cart now and purchase once we open!"}
                 </span>
               </div>
             )}
@@ -664,7 +661,7 @@ const ProductQuickViewModal = ({
                       )
                     )
                   }
-                  disabled={quantity <= 1 || !storeStatus.isOpen}
+                  disabled={quantity <= 1}
                   aria-label="Decrease quantity"
                   className="flex h-full w-10 items-center justify-center text-[#0F3D2E] transition hover:bg-[#0F3D2E]/5 disabled:cursor-not-allowed disabled:opacity-30"
                 >
@@ -685,7 +682,7 @@ const ProductQuickViewModal = ({
                       )
                     )
                   }
-                  disabled={quantity >= 20 || !storeStatus.isOpen}
+                  disabled={quantity >= 20}
                   aria-label="Increase quantity"
                   className="flex h-full w-10 items-center justify-center text-[#0F3D2E] transition hover:bg-[#0F3D2E]/5 disabled:cursor-not-allowed disabled:opacity-30"
                 >
@@ -701,21 +698,14 @@ const ProductQuickViewModal = ({
                   isAdding ||
                   !product.is_available ||
                   (product.has_variants &&
-                    !selectedVariant) ||
-                  !storeStatus.isOpen
+                    !selectedVariant)
                 }
-                className={`flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-[12px] px-4 text-[12px] font-bold uppercase tracking-[0.08em] text-white transition disabled:cursor-not-allowed ${
-                  !storeStatus.isOpen
-                    ? "bg-rose-700 hover:bg-rose-800 opacity-90"
-                    : "bg-[#0F3D2E] hover:bg-[#16533F] disabled:opacity-50"
-                }`}
+                className="flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-[12px] px-4 text-[12px] font-bold uppercase tracking-[0.08em] text-white transition disabled:cursor-not-allowed bg-[#0F3D2E] hover:bg-[#16533F] disabled:opacity-50"
               >
                 <ShoppingBag size={16} />
 
                 <span className="truncate">
-                  {!storeStatus.isOpen
-                    ? "Store Currently Closed"
-                    : isAdding
+                  {isAdding
                     ? "Adding..."
                     : `Add to Cart · ₹${totalPrice.toFixed(
                         0

@@ -59,6 +59,28 @@ export default function OrderDetailModal({
     };
   }, [orderId]);
 
+  // Refresh an active order so partner assignment, status and rider GPS reach the map.
+  const loadedId = order?.id;
+  const isActive = !!order && order.status !== "delivered" && order.status !== "cancelled";
+  useEffect(() => {
+    if (orderId == null || loadedId !== orderId || !isActive) return;
+
+    let isCurrent = true;
+    const timer = setInterval(() => {
+      if (document.hidden) return;
+      getOrderDetailApi(orderId)
+        .then((data: Order) => {
+          if (isCurrent) setOrder(data);
+        })
+        .catch(() => {});
+    }, 10000);
+
+    return () => {
+      isCurrent = false;
+      clearInterval(timer);
+    };
+  }, [orderId, loadedId, isActive]);
+
   if (orderId == null) return null;
 
   // Timeline Step Helper

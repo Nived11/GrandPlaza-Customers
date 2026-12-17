@@ -13,7 +13,27 @@ const OrderSummary = () => {
   const router = useRouter();
   const [isCheckoutLoading, setIsCheckoutLoading] = useState(false);
   const [baseFee, setBaseFee] = useState<number>(20);
+  const [specialNote, setSpecialNote] = useState<string>("");
   const storeStatus = useStoreStatus();
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const saved = sessionStorage.getItem("empire_special_instructions");
+      if (saved) setSpecialNote(saved);
+    }
+  }, []);
+
+  const updateSpecialNote = (value: string) => {
+    const trimmed = value.slice(0, 120);
+    setSpecialNote(trimmed);
+    if (typeof window !== "undefined") {
+      if (trimmed.trim()) {
+        sessionStorage.setItem("empire_special_instructions", trimmed);
+      } else {
+        sessionStorage.removeItem("empire_special_instructions");
+      }
+    }
+  };
 
   const cartItems = useSelector((state: RootState) => state.cart.items);
 
@@ -133,6 +153,65 @@ const OrderSummary = () => {
           </span>
           <span className="font-bold text-xl sm:text-2xl text-[#0F3D2E]">
             ₹{totalPayable.toFixed(2)}
+          </span>
+        </div>
+      </div>
+
+      {/* Special Cooking / Delivery Note */}
+      <div className="bg-stone-50/80 rounded-xl p-3.5 border border-stone-200/80 space-y-2">
+        <div className="flex items-center justify-between">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+            <span>👨‍🍳</span> Special Note
+          </span>
+          <span className="text-[10px] text-stone-400 font-medium">Optional</span>
+        </div>
+
+        <div className="flex flex-wrap gap-1.5">
+          {["Extra Mayo", "Skip Onion", "Less Spicy", "Extra Cutlery"].map((suggestion) => {
+            const isSelected = specialNote.includes(suggestion);
+            return (
+              <button
+                key={suggestion}
+                type="button"
+                onClick={() => {
+                  if (isSelected) {
+                    const updated = specialNote
+                      .split(",")
+                      .map((s) => s.trim())
+                      .filter((s) => s && s !== suggestion)
+                      .join(", ");
+                    updateSpecialNote(updated);
+                  } else {
+                    const updated = specialNote.trim()
+                      ? `${specialNote.trim()}, ${suggestion}`
+                      : suggestion;
+                    updateSpecialNote(updated);
+                  }
+                }}
+                className={`text-[10px] font-semibold px-2.5 py-1 rounded-full border transition-all cursor-pointer ${
+                  isSelected
+                    ? "bg-[#0F3D2E] text-white border-[#0F3D2E]"
+                    : "bg-white hover:bg-stone-100 text-stone-600 border-stone-200"
+                }`}
+              >
+                {isSelected ? "✓ " : "+ "}
+                {suggestion}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="relative">
+          <input
+            type="text"
+            value={specialNote}
+            onChange={(e) => updateSpecialNote(e.target.value)}
+            placeholder="Add cooking or delivery instructions..."
+            maxLength={120}
+            className="w-full text-xs px-3 py-2 pr-12 rounded-lg border border-stone-200 focus:outline-none focus:border-[#0F3D2E] focus:ring-1 focus:ring-[#0F3D2E] text-slate-800 placeholder:text-stone-400 bg-white"
+          />
+          <span className="absolute right-2.5 top-2 text-[10px] text-stone-400 font-mono">
+            {specialNote.length}/120
           </span>
         </div>
       </div>

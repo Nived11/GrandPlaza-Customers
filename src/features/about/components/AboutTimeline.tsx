@@ -68,12 +68,12 @@ export default function AboutTimeline() {
   return (
     <section ref={containerRef} className="relative h-[320vh] bg-[var(--brand-cream-soft)]">
 
-      <div className="sticky top-0 h-screen w-full overflow-hidden flex flex-col lg:flex-row items-center justify-start lg:justify-start pt-[240px] sm:pt-[260px] lg:pt-0 pb-24 lg:pb-0">
+      <div className="sticky top-0 h-screen h-[100dvh] w-full overflow-hidden flex flex-col lg:flex-row items-center justify-start lg:justify-start pt-[265px] sm:pt-[290px] lg:pt-0 pb-20 lg:pb-0">
 
         {/* =========================================
             ⬅️ LEFT SIDE (LG) / TOP (MOBILE): STATIC INNER CIRCLE 
         ========================================== */}
-        <div className="absolute top-[-200px] sm:top-[-200px] left-1/2 -translate-x-1/2 w-[340px] sm:w-[500px] h-[340px] sm:h-[500px] lg:left-[-280px] xl:left-[-350px] lg:top-1/2 lg:-translate-y-1/2 lg:translate-x-0 lg:w-[600px] xl:w-[700px] lg:h-[600px] xl:h-[700px] rounded-full z-0 pointer-events-none overflow-hidden">
+        <div className="absolute top-[-100px] sm:top-[-115px] left-1/2 -translate-x-1/2 w-[320px] sm:w-[460px] h-[320px] sm:h-[460px] lg:left-[-280px] xl:left-[-350px] lg:top-1/2 lg:-translate-y-1/2 lg:translate-x-0 lg:w-[600px] xl:w-[700px] lg:h-[600px] xl:h-[700px] rounded-full z-0 pointer-events-none overflow-hidden">
 
           {/* 🌟 1. Updated with imgcorner.png */}
           <img
@@ -105,7 +105,7 @@ export default function AboutTimeline() {
             ⬅️ LEFT SIDE (LG) / TOP (MOBILE): STATIC BORDER
         ========================================== */}
         <div 
-          className="absolute top-[-200px] sm:top-[-200px] left-1/2 -translate-x-1/2 w-[340px] sm:w-[500px] h-[340px] sm:h-[500px] lg:left-[-280px] xl:left-[-350px] lg:top-1/2 lg:-translate-y-1/2 lg:translate-x-0 lg:w-[600px] xl:w-[700px] lg:h-[600px] xl:h-[700px] rounded-full border-[1px] border-[var(--brand-green-dark)]/50 z-10 pointer-events-none"
+          className="absolute top-[-100px] sm:top-[-115px] left-1/2 -translate-x-1/2 w-[320px] sm:w-[460px] h-[320px] sm:h-[460px] lg:left-[-280px] xl:left-[-350px] lg:top-1/2 lg:-translate-y-1/2 lg:translate-x-0 lg:w-[600px] xl:w-[700px] lg:h-[600px] xl:h-[700px] rounded-full border-[1px] border-[var(--brand-green-dark)]/50 z-10 pointer-events-none"
           style={isMobile ? { WebkitMaskImage: "linear-gradient(to bottom, transparent 40%, black 70%)", maskImage: "linear-gradient(to bottom, transparent 40%, black 70%)" } : {}}
         />
 
@@ -115,7 +115,7 @@ export default function AboutTimeline() {
         <motion.div
           animate={{ rotate: targetRotation }}
           transition={{ type: "spring", stiffness: 60, damping: 15 }}
-          className="absolute top-[-200px] sm:top-[-200px] left-1/2 -translate-x-1/2 w-[340px] sm:w-[500px] h-[340px] sm:h-[500px] lg:left-[-280px] xl:left-[-350px] lg:top-1/2 lg:-translate-y-1/2 lg:translate-x-0 lg:w-[600px] xl:w-[700px] lg:h-[600px] xl:h-[700px] z-20 pointer-events-none"
+          className="absolute top-[-100px] sm:top-[-115px] left-1/2 -translate-x-1/2 w-[320px] sm:w-[460px] h-[320px] sm:h-[460px] lg:left-[-280px] xl:left-[-350px] lg:top-1/2 lg:-translate-y-1/2 lg:translate-x-0 lg:w-[600px] xl:w-[700px] lg:h-[600px] xl:h-[700px] z-20 pointer-events-none"
         >
           {timelineData.map((item, i) => {
             const angle = i * 30 * dir;
@@ -192,8 +192,7 @@ export default function AboutTimeline() {
             📸 RIGHT SIDE: DYNAMIC IMAGE
         ========================================== */}
         <div 
-          className="flex relative z-20 w-[280px] sm:w-[320px] lg:w-[320px] xl:w-[400px] h-[220px] sm:h-[260px] lg:h-[400px] xl:h-[400px] mt-4 lg:mt-0 lg:mr-[6%] items-center justify-center shrink-0"
-          style={isMobile ? { WebkitMaskImage: "linear-gradient(to top, transparent 0%, black 20%)", maskImage: "linear-gradient(to top, transparent 0%, black 20%)" } : {}}
+          className="flex relative z-20 w-[230px] sm:w-[290px] lg:w-[320px] xl:w-[400px] flex-1 min-h-[140px] max-h-[200px] sm:max-h-[240px] lg:flex-none lg:h-[400px] lg:max-h-none xl:h-[400px] mt-2 lg:mt-0 lg:mr-[6%] items-center justify-center shrink"
         >
           <AnimatePresence mode="wait">
             <motion.img
@@ -204,7 +203,7 @@ export default function AboutTimeline() {
               transition={{ duration: 0.5, ease: "easeInOut" }}
               src={timelineData[activeIndex].image}
               alt={timelineData[activeIndex].title}
-              className="absolute inset-0 w-full h-full object-contain lg:drop-shadow-2xl"
+              className="max-w-full max-h-full w-auto h-auto object-contain lg:drop-shadow-2xl"
             />
           </AnimatePresence>
         </div>

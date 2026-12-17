@@ -17,15 +17,29 @@ const LoginForm = () => {
     return "";
   });
 
-  const showOtp = searchParams.get("step") === "otp";
+  const isStepOtp = searchParams.get("step") === "otp";
+  const hasValidOtpSession =
+    typeof window !== "undefined" &&
+    Boolean(sessionStorage.getItem("auth_phone")) &&
+    Boolean(window.firebaseConfirmationResult);
+  const showOtp = isStepOtp && hasValidOtpSession;
 
   useEffect(() => {
-    const savedPhone = sessionStorage.getItem("auth_phone");
+    if (isStepOtp && !hasValidOtpSession) {
+      const redirect = searchParams.get("redirect");
+      if (redirect && redirect.startsWith("/") && !redirect.startsWith("//")) {
+        router.replace(`/login?redirect=${encodeURIComponent(redirect)}`);
+      } else {
+        router.replace("/login");
+      }
+      return;
+    }
 
+    const savedPhone = sessionStorage.getItem("auth_phone");
     if (savedPhone) {
       setPhone(savedPhone);
     }
-  }, [showOtp]);
+  }, [isStepOtp, hasValidOtpSession, searchParams, router]);
 
   const handleOtpStep = (mobileNumber: string) => {
     sessionStorage.setItem("auth_phone", mobileNumber);
@@ -54,7 +68,12 @@ const LoginForm = () => {
 
     setPhone("");
 
-    router.push("/login");
+    const redirect = searchParams.get("redirect");
+    if (redirect && redirect.startsWith("/") && !redirect.startsWith("//")) {
+      router.push(`/login?redirect=${encodeURIComponent(redirect)}`);
+    } else {
+      router.push("/login");
+    }
   };
 
   return (

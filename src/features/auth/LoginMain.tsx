@@ -10,7 +10,11 @@ const LoginMain = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const showOtp = searchParams.get("step") === "otp";
+  const showOtp =
+    searchParams.get("step") === "otp" &&
+    typeof window !== "undefined" &&
+    Boolean(sessionStorage.getItem("auth_phone")) &&
+    Boolean(window.firebaseConfirmationResult);
 
   return (
     <main className="relative min-h-[100dvh] w-full overflow-x-hidden bg-[#FAF5EB] font-sans selection:bg-[#0F3D2E] selection:text-white">

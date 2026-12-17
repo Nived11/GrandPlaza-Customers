@@ -10,7 +10,12 @@ const RegisterMain = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const showOtp = searchParams.get("step") === "otp";
+  const isStepOtp = searchParams.get("step") === "otp";
+  const hasValidOtpSession =
+    typeof window !== "undefined" &&
+    Boolean(sessionStorage.getItem("register_phone")) &&
+    Boolean(window.firebaseConfirmationResult);
+  const showOtp = isStepOtp && hasValidOtpSession;
 
   const [phone, setPhone] = useState(() => {
     if (typeof window !== "undefined") {
@@ -19,13 +24,23 @@ const RegisterMain = () => {
     return "";
   });
 
-  /* Restore registered phone number */
+  /* Redirect invalid / stale ?step=otp back to /signup, or restore registered phone */
   useEffect(() => {
+    if (isStepOtp && !hasValidOtpSession) {
+      const redirect = searchParams.get("redirect");
+      if (redirect && redirect.startsWith("/") && !redirect.startsWith("//")) {
+        router.replace(`/signup?redirect=${encodeURIComponent(redirect)}`);
+      } else {
+        router.replace("/signup");
+      }
+      return;
+    }
+
     const savedPhone = sessionStorage.getItem("register_phone");
     if (savedPhone) {
       setPhone(savedPhone);
     }
-  }, [showOtp]);
+  }, [isStepOtp, hasValidOtpSession, searchParams, router]);
 
   /* Preload backgrounds */
   useEffect(() => {
@@ -39,14 +54,24 @@ const RegisterMain = () => {
   const handleRegisterSuccess = (mobileNumber: string) => {
     sessionStorage.setItem("register_phone", mobileNumber);
     setPhone(mobileNumber);
-    router.push("/signup?step=otp");
+    const redirect = searchParams.get("redirect");
+    if (redirect && redirect.startsWith("/") && !redirect.startsWith("//")) {
+      router.push(`/signup?step=otp&redirect=${encodeURIComponent(redirect)}`);
+    } else {
+      router.push("/signup?step=otp");
+    }
   };
 
   /* Edit phone number from OTP screen */
   const handleEditNumber = () => {
     sessionStorage.removeItem("register_phone");
     setPhone("");
-    router.push("/signup");
+    const redirect = searchParams.get("redirect");
+    if (redirect && redirect.startsWith("/") && !redirect.startsWith("//")) {
+      router.push(`/signup?redirect=${encodeURIComponent(redirect)}`);
+    } else {
+      router.push("/signup");
+    }
   };
 
   return (

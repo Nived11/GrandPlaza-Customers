@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -46,6 +46,30 @@ export default function UserHeader() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const storeStatus = useStoreStatus();
+  const desktopClosedRef = useRef<HTMLDivElement | null>(null);
+  const mobileClosedRef = useRef<HTMLDivElement | null>(null);
+  const [closedBannerHeight, setClosedBannerHeight] = useState(0);
+
+  useEffect(() => {
+    if (storeStatus.loading || storeStatus.isOpen) {
+      setClosedBannerHeight(0);
+      return;
+    }
+    const updateHeight = () => {
+      const mobileH = mobileClosedRef.current?.offsetHeight || 0;
+      const desktopH = desktopClosedRef.current?.offsetHeight || 0;
+      setClosedBannerHeight(mobileH || desktopH);
+    };
+    updateHeight();
+    const observer = new ResizeObserver(updateHeight);
+    if (desktopClosedRef.current) observer.observe(desktopClosedRef.current);
+    if (mobileClosedRef.current) observer.observe(mobileClosedRef.current);
+    window.addEventListener("resize", updateHeight);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", updateHeight);
+    };
+  }, [storeStatus.loading, storeStatus.isOpen, storeStatus.formattedHoursText]);
 
   const {
     location,
@@ -553,10 +577,12 @@ export default function UserHeader() {
         </div>
 
         {!storeStatus.loading && !storeStatus.isOpen && (
-          <div className="bg-rose-700 text-white text-xs py-2 px-6 flex items-center justify-center gap-2 font-semibold shadow-inner border-t border-rose-800 tracking-wide">
+          <div ref={desktopClosedRef} className="bg-rose-700 text-white text-xs py-2 px-6 flex items-center justify-center gap-2 font-semibold shadow-inner border-t border-rose-800 tracking-wide">
             <span className="w-2 h-2 rounded-full bg-white animate-pulse shrink-0" />
             <span>
-              🔴 Restaurant is currently closed for online orders. Browsing the menu is available, but ordering is paused{storeStatus.formattedHoursText ? ` (Opening Hours: ${storeStatus.formattedHoursText})` : ""}.
+              {storeStatus.isTemporarilyPaused
+                ? "⏸️ High order volume right now! Online ordering is temporarily paused and will resume shortly."
+                : `🔴 Restaurant is currently closed for online orders. Browsing the menu is available, but ordering is paused${storeStatus.formattedHoursText ? ` (Opening Hours: ${storeStatus.formattedHoursText})` : ""}.`}
             </span>
           </div>
         )}
@@ -725,19 +751,26 @@ export default function UserHeader() {
         </div>
 
         {!storeStatus.loading && !storeStatus.isOpen && (
-          <div className="bg-rose-700 text-white text-[11px] py-1.5 px-3 flex items-center justify-center gap-1.5 font-bold tracking-wide text-center border-t border-rose-800">
+          <div ref={mobileClosedRef} className="bg-rose-700 text-white text-[11px] py-1.5 px-3 flex items-center justify-center gap-1.5 font-bold tracking-wide text-center border-t border-rose-800">
             <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse shrink-0" />
             <span className="leading-tight">
-              🔴 Online Ordering Paused (Store Closed){storeStatus.formattedHoursText ? ` • ${storeStatus.formattedHoursText}` : ""}
+              {storeStatus.isTemporarilyPaused
+                ? "⏸️ High order volume • Ordering temporarily paused (resuming shortly)"
+                : `🔴 Online Ordering Paused (Store Closed)${storeStatus.formattedHoursText ? ` • ${storeStatus.formattedHoursText}` : ""}`}
             </span>
           </div>
         )}
       </header>
 
+      {closedBannerHeight > 0 && (
+        <div style={{ height: closedBannerHeight }} aria-hidden="true" />
+      )}
+
       {/* =========================================
           MOBILE BOTTOM NAVIGATION
           ========================================= */}
 
+      {!["/cart", "/address", "/payment"].some((p) => pathname?.startsWith(p)) && (
       <div
         className={`fixed bottom-3 left-2 right-2 z-50 md:hidden transition-transform duration-500 ease-in-out ${
           isScrolled ? "translate-y-[150%]" : "translate-y-0"
@@ -867,6 +900,7 @@ export default function UserHeader() {
           </div>
         </div>
       </div>
+      )}
 
       {/* =========================================
           RESERVATION MODAL

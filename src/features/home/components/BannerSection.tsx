@@ -14,7 +14,11 @@ interface BannerItem {
   name: string;
   description: string;
   banner_image?: string | null;
+  banner_image_position?: string | null;
+  banner_image_zoom?: number | null;
   image?: string | null;
+  image_position?: string | null;
+  image_zoom?: number | null;
 }
 
 interface BannerSectionProps {
@@ -138,7 +142,19 @@ const BannerSection = ({ data = [], onBannerClick }: BannerSectionProps) => {
                         borderLeft: isMobile ? "3px solid var(--brand-gold)" : "6px solid var(--brand-gold)"
                       }}
                     >
-                      <img src={item.image || item.banner_image || undefined} alt="Banner" className="w-full h-full object-cover" />
+                      <img
+                        src={item.banner_image || item.image || undefined}
+                        alt={item.name || "Banner"}
+                        style={{
+                          objectPosition: item.banner_image_position || item.image_position || "50% 50%",
+                          transform: (() => {
+                            const z = Number(item.banner_image_zoom ?? 1);
+                            return z !== 1 ? `scale(${z})` : undefined;
+                          })(),
+                          transformOrigin: item.banner_image_position || item.image_position || "50% 50%",
+                        }}
+                        className="w-full h-full object-cover"
+                      />
                     </div>
                   </div>
 

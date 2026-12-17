@@ -104,6 +104,7 @@ const OtpForm = ({
 
       if (response) {
         setJustVerified(true);
+        sessionStorage.removeItem("auth_phone");
 
         const redirect =
           new URLSearchParams(window.location.search).get("redirect");

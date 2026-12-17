@@ -29,13 +29,6 @@ export default function HotPicksSection({
     // Card-     stopPropagation
     e.stopPropagation();
 
-    if (!storeStatus.isOpen) {
-      toast.error(
-        "Empire Plaza is currently closed for online orders. Browsing is enabled, but new orders are paused until opening hours."
-      );
-      return;
-    }
-
     //     (Half, Full etc.)  Modal  
     if (item.has_variants && item.variants && item.variants.length > 1) {
       onProductClick?.(item);
@@ -214,24 +207,33 @@ export default function HotPicksSection({
             >
               
               {/* Image Container */}
-              <div className="relative h-28 sm:h-36 w-full overflow-hidden">
-                <img
-                  src={item.image || ""}
-                  alt={item.name}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-
-                {/* Category Badge */}
-                <span className="absolute bottom-2 left-2 bg-black/60 backdrop-blur-sm text-white text-[7px] sm:text-[8px] font-bold uppercase px-1.5 py-0.5 rounded-sm">
-                  {item.category_name}
-                </span>
+              <div className="relative aspect-[4/3] w-full overflow-hidden bg-[var(--brand-cream-soft)]">
+                <div className="w-full h-full group-hover:scale-105 transition-transform duration-500">
+                  <img
+                    src={item.image || ""}
+                    alt={item.name}
+                    style={{
+                      objectPosition: item.image_position || "50% 50%",
+                      transform: item.image_zoom && Number(item.image_zoom) !== 1 ? `scale(${item.image_zoom})` : undefined,
+                      transformOrigin: item.image_position || "50% 50%",
+                    }}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
               </div>
 
               {/* Card Content */}
               <div className="p-2.5 sm:p-4 flex flex-col flex-grow bg-white">
                 
-                {/* Dietary Preference */}
-                <div className="mb-1.5 sm:mb-2">
+                {/* Category & Dietary Preference */}
+                <div className="mb-1.5 sm:mb-2 flex items-center justify-between gap-1.5">
+                  {item.category_name ? (
+                    <span className="text-[7px] sm:text-[8px] font-bold uppercase tracking-wider text-[var(--brand-gold)] truncate">
+                      {item.category_name}
+                    </span>
+                  ) : (
+                    <span />
+                  )}
                   <VegNonVegBadge dietaryPreference={item.dietary_preference} size="sm" />
                 </div>
 

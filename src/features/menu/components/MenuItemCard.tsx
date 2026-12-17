@@ -104,16 +104,6 @@ const MenuItemCard = ({
     }
 
     /*
-     * Check if the store is open for orders.
-     */
-    if (!storeStatus.isOpen) {
-      toast.error(
-        "Empire Plaza is currently closed for online orders. Browsing is enabled, but new orders are paused until opening hours."
-      );
-      return;
-    }
-
-    /*
      * =================================================
      * MULTIPLE VARIANTS
      *
@@ -488,11 +478,18 @@ const MenuItemCard = ({
         <div className="relative aspect-[4/3] w-full overflow-hidden bg-gray-100">
 
           {item.image ? (
-            <img
-              src={item.image}
-              alt={item.name}
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-            />
+            <div className="h-full w-full transition-transform duration-500 group-hover:scale-105">
+              <img
+                src={item.image}
+                alt={item.name}
+                style={{
+                  objectPosition: item.image_position || "50% 50%",
+                  transform: item.image_zoom && Number(item.image_zoom) !== 1 ? `scale(${item.image_zoom})` : undefined,
+                  transformOrigin: item.image_position || "50% 50%",
+                }}
+                className="h-full w-full object-cover"
+              />
+            </div>
           ) : (
             <div className="flex h-full w-full items-center justify-center text-[11px] font-semibold uppercase tracking-wide text-gray-400">
               No Image
@@ -597,13 +594,9 @@ const MenuItemCard = ({
             type="button"
             onClick={handleAddToCart}
             disabled={!orderable}
-            aria-label={!storeStatus.isOpen ? "Store currently closed" : `Add ${item.name} to cart`}
-            title={!storeStatus.isOpen ? "Store is currently closed for online orders" : `Add ${item.name} to cart`}
-            className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border shadow-sm transition-all sm:h-8 sm:w-8 sm:shadow-md ${
-              !storeStatus.isOpen
-                ? "border-rose-300 bg-rose-50 text-rose-600 hover:bg-rose-100"
-                : "border-[var(--brand-gold)]/30 bg-[var(--brand-green-dark)] text-[var(--brand-gold)] hover:scale-110 hover:bg-[#024532] active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
-            }`}
+            aria-label={`Add ${item.name} to cart`}
+            title={`Add ${item.name} to cart`}
+            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border shadow-sm transition-all sm:h-8 sm:w-8 sm:shadow-md border-[var(--brand-gold)]/30 bg-[var(--brand-green-dark)] text-[var(--brand-gold)] hover:scale-110 hover:bg-[#024532] active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Plus
               size={14}

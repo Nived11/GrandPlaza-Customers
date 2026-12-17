@@ -33,6 +33,8 @@ export interface MenuItem {
   name: string;
   description: string;
   image: string | null;
+  image_position?: string | null;
+  image_zoom?: number | null;
   banner_image: string | null;
   dietary_preference: string;
   has_variants: boolean;

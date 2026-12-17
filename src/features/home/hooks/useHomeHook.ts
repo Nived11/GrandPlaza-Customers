@@ -22,7 +22,11 @@ export interface HomeMenuItem {
   name: string;
   description: string;
   image: string | null;
+  image_position?: string | null;
+  image_zoom?: number | null;
   banner_image: string | null;
+  banner_image_position?: string | null;
+  banner_image_zoom?: number | null;
   dietary_preference: string;
   has_variants: boolean;
   actual_price: string | null;
