@@ -3,50 +3,36 @@
 const toDataUrl = (svg: string) =>
   `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg.trim())}`;
 
-const pin = (id: string, from: string, to: string, ring: string, art: string) => `
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="80" viewBox="0 0 64 80">
+const GREEN = "#015A41";
+
+// 60x84 artwork; the dot at (30, 69) marks the exact map position.
+const pin = (art: string) => `
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="168" viewBox="0 0 60 84">
   <defs>
-    <linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="${from}"/>
-      <stop offset="1" stop-color="${to}"/>
-    </linearGradient>
-    <filter id="${id}-s" x="-30%" y="-30%" width="160%" height="160%">
-      <feDropShadow dx="0" dy="2.5" stdDeviation="2.5" flood-color="#000" flood-opacity="0.28"/>
+    <filter id="s" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000" flood-opacity="0.18"/>
     </filter>
   </defs>
-  <ellipse cx="32" cy="75" rx="13" ry="3.5" fill="#000" opacity="0.16"/>
-  <path d="M32 74C32 74 7 50 7 30a25 25 0 1 1 50 0C57 50 32 74 32 74Z"
-        fill="url(#${id})" stroke="${ring}" stroke-width="2.5" filter="url(#${id}-s)"/>
-  <circle cx="32" cy="29.5" r="20" fill="#FFFDF8"/>
+  <circle cx="30" cy="69" r="14" fill="#CDE5C4" opacity="0.55"/>
+  <path d="M30 63C30 63 7 42 7 26a23 23 0 1 1 46 0C53 42 30 63 30 63Z" fill="#FBEFCB" filter="url(#s)"/>
+  <path d="M30 57.5C30 57.5 11.5 39.5 11.5 26a18.5 18.5 0 1 1 37 0C48.5 39.5 30 57.5 30 57.5Z" fill="${GREEN}"/>
   ${art}
+  <circle cx="30" cy="69" r="6.5" fill="${GREEN}" stroke="#FFFFFF" stroke-width="2.5"/>
 </svg>`;
 
 const hotelArt = `
-  <path d="M19 43h26" stroke="#0F3D2E" stroke-width="2" stroke-linecap="round"/>
-  <rect x="22" y="17" width="20" height="26" rx="2" fill="#0F3D2E"/>
-  <path d="M32 9.8l1.3 2.7 3 .4-2.2 2.1.5 3-2.6-1.4-2.6 1.4.5-3-2.2-2.1 3-.4z" fill="#D4AF37"/>
-  <g fill="#F5D77A">
-    <rect x="25.5" y="21" width="4" height="4" rx=".8"/>
-    <rect x="34.5" y="21" width="4" height="4" rx=".8"/>
-    <rect x="25.5" y="28" width="4" height="4" rx=".8"/>
-    <rect x="34.5" y="28" width="4" height="4" rx=".8"/>
-  </g>
-  <path d="M28.5 43v-5.5a3.5 3.5 0 0 1 7 0V43z" fill="#D4AF37"/>`;
+  <g fill="#FFFFFF">
+    <path d="M19.2 13.5h1.7v7.3h1.3v-7.3h1.7v7.3h1.3v-7.3h1.7v9.2c0 1.7-1 3-2.4 3.500V38a1.650 1.650 0 0 1-3.3 0V26.200c-1.400-.500-2.400-1.800-2.400-3.500z"/>
+    <ellipse cx="37.500" cy="19.500" rx="5" ry="6.500"/>
+    <rect x="35.850" y="24" width="3.300" height="15.600" rx="1.650"/>
+  </g>`;
 
 const homeArt = `
-  <rect x="39" y="15" width="4.5" height="9" rx="1" fill="#0F3D2E"/>
-  <path d="M21 28v15.5a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2V28L32 19z" fill="#F3E5C4" stroke="#0F3D2E" stroke-width="2"/>
-  <path d="M16.5 30.5L32 16.5l15.5 14" fill="none" stroke="#0F3D2E" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M28.5 45.5V36a3.5 3.5 0 0 1 7 0v9.5z" fill="#D9A441"/>
-  <circle cx="33.5" cy="39.5" r=".9" fill="#0F3D2E"/>`;
+  <path d="M30 12.500L16.500 24.500h3.800V37a1.500 1.500 0 0 0 1.500 1.500h5.700v-8.200h5v8.200h5.700a1.500 1.500 0 0 0 1.500-1.500V24.500h3.800z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.200" stroke-linejoin="round"/>`;
 
-export const HOTEL_PIN_URL = toDataUrl(
-  pin("ep-hotel", "#17543F", "#082A1F", "#D4AF37", hotelArt)
-);
+export const HOTEL_PIN_URL = toDataUrl(pin(hotelArt));
 
-export const HOME_PIN_URL = toDataUrl(
-  pin("ep-home", "#EDBE5B", "#C68C24", "#FFFFFF", homeArt)
-);
+export const HOME_PIN_URL = toDataUrl(pin(homeArt));
 
 export const RIDER_ICON_URL = toDataUrl(`
 <svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">

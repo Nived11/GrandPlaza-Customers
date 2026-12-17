@@ -1,7 +1,10 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { Phone, Navigation, Loader2, MapPin, Bike, Crosshair, Sparkles, Plus, Minus } from "lucide-react";
+import { ChevronRight, Phone, Loader2, MapPin, LocateFixed, Plus, Minus } from "lucide-react";
+import { ScooterIcon } from "./ScooterIcon";
+import { toast } from "sonner";
+import axiosInstance from "@/lib/axios";
 import { loadGoogleMaps } from "@/lib/loadGoogleMaps";
 import { getPusherClient } from "@/lib/pusherClient";
 import { HOTEL_PIN_URL, HOME_PIN_URL, RIDER_ICON_URL } from "./trackingMarkers";
@@ -64,6 +67,21 @@ export default function LiveOrderTrackingMap({
   const [destCoords, setDestCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [mapError, setMapError] = useState<string | null>(null);
   const [mapReady, setMapReady] = useState(0);
+  const [isCalling, setIsCalling] = useState(false);
+
+  // Masked call: our server asks Exotel to ring the customer and bridge the rider in.
+  const handleCallPartner = async () => {
+    if (isCalling) return;
+    setIsCalling(true);
+    try {
+      await axiosInstance.post(`/delivery/orders/${orderId}/call-rider`);
+      toast.success("You'll get a call in a moment. Pick up to talk to your delivery partner.");
+    } catch (err: any) {
+      toast.error(err?.response?.data?.error || "Could not start the call. Please try again.");
+    } finally {
+      setIsCalling(false);
+    }
+  };
 
   const riderId = deliveryBoy?.id;
   const riderLat = deliveryBoy?.latitude;
@@ -177,10 +195,11 @@ export default function LiveOrderTrackingMap({
         });
         mapInstanceRef.current = map;
 
+        // Anchored on the dot under the pin, which is where the route line ends
         const pinIcon = (url: string) => ({
           url,
-          scaledSize: new google.maps.Size(48, 60),
-          anchor: new google.maps.Point(24, 56),
+          scaledSize: new google.maps.Size(60, 84),
+          anchor: new google.maps.Point(30, 69),
         });
 
         const storeMarker = new google.maps.Marker({
@@ -211,8 +230,8 @@ export default function LiveOrderTrackingMap({
         });
         routePolylineRef.current = new google.maps.Polyline({
           ...lineOptions,
-          strokeColor: "#0F3D2E",
-          strokeWeight: 4,
+          strokeColor: "#015A41",
+          strokeWeight: 5,
           zIndex: 2,
         });
 
@@ -341,9 +360,8 @@ export default function LiveOrderTrackingMap({
   }, [orderId, deliveryBoy?.id, onStatusUpdate]);
 
   return (
-    <div className="w-full rounded-3xl overflow-hidden border border-[#EADBCA] bg-white shadow-[0_12px_36px_-6px_rgba(15,61,46,0.12)] flex flex-col">
-      {/* 🌟 Interactive Live Map Container */}
-      <div className="relative w-full h-[26rem] sm:h-[30rem] md:h-[34rem] bg-stone-100">
+    <div className="w-full space-y-4">
+      <div className="relative w-full h-[24rem] sm:h-[28rem] md:h-[32rem] rounded-3xl overflow-hidden border border-stone-100 bg-stone-100 shadow-[0_4px_20px_-6px_rgba(1,90,65,0.12)] isolate">
         {isLoading && (
           <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-stone-100/90 gap-2">
             <Loader2 size={26} className="animate-spin text-[#0F3D2E]" />
@@ -363,25 +381,8 @@ export default function LiveOrderTrackingMap({
           className="w-full h-full [&_.gm-style-cc]:hidden [&_.gmnoprint]:hidden [&_a[href^='https://maps.google.com/maps']]:hidden"
         />
 
-        {/* Top Floating Live Status Badge */}
-        <div className="absolute top-3 left-3 z-10 pointer-events-none">
-          <div className="bg-[#0F3D2E]/95 backdrop-blur-md text-white px-3.5 py-1.5 rounded-full shadow-lg border border-[#D4AF37]/30 flex items-center gap-2">
-            <span className="relative flex h-2.5 w-2.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-80"></span>
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
-            </span>
-            <span className="text-[11px] font-black tracking-wider uppercase text-[#D4AF37]">
-              {orderStatus === "out_for_delivery"
-                ? "On the Way • Live GPS"
-                : orderStatus === "ready_for_pickup"
-                ? "Food Ready • Assigning Partner"
-                : "Cooking in Kitchen"}
-            </span>
-          </div>
-        </div>
-
         {/* Floating Minimal Controls (Re-center & Smooth Zoom) */}
-        <div className="absolute top-3 right-3 z-10 flex flex-col gap-1.5 pointer-events-auto">
+        <div className="absolute top-4 right-4 z-10 flex flex-col gap-2.5 pointer-events-auto">
           {/* Re-center button */}
           <button
             type="button"
@@ -390,11 +391,11 @@ export default function LiveOrderTrackingMap({
                 fitMapBounds(mapInstanceRef.current, (window as any).google);
               }
             }}
-            className="w-9 h-9 rounded-xl bg-white/95 backdrop-blur-md text-stone-700 hover:text-[#0F3D2E] shadow-md border border-[#EADBCA] flex items-center justify-center transition-all active:scale-90 hover:bg-stone-50"
+            className="w-11 h-11 rounded-2xl bg-white text-[#0B3B2E] shadow-[0_3px_12px_rgba(0,0,0,0.10)] flex items-center justify-center transition-all active:scale-90 hover:bg-stone-50"
             title="Re-center on Route"
             aria-label="Re-center map"
           >
-            <Crosshair size={17} />
+            <LocateFixed size={21} />
           </button>
 
           {/* Zoom In button */}
@@ -406,11 +407,11 @@ export default function LiveOrderTrackingMap({
                 mapInstanceRef.current.setZoom(Math.min(z + 1, 20));
               }
             }}
-            className="w-9 h-9 rounded-xl bg-white/95 backdrop-blur-md text-stone-700 hover:text-[#0F3D2E] shadow-md border border-[#EADBCA] flex items-center justify-center transition-all active:scale-90 hover:bg-stone-50"
+            className="w-11 h-11 rounded-2xl bg-white text-[#0B3B2E] shadow-[0_3px_12px_rgba(0,0,0,0.10)] flex items-center justify-center transition-all active:scale-90 hover:bg-stone-50"
             title="Zoom In"
             aria-label="Zoom in"
           >
-            <Plus size={16} />
+            <Plus size={22} />
           </button>
 
           {/* Zoom Out button */}
@@ -422,46 +423,54 @@ export default function LiveOrderTrackingMap({
                 mapInstanceRef.current.setZoom(Math.max(z - 1, 10));
               }
             }}
-            className="w-9 h-9 rounded-xl bg-white/95 backdrop-blur-md text-stone-700 hover:text-[#0F3D2E] shadow-md border border-[#EADBCA] flex items-center justify-center transition-all active:scale-90 hover:bg-stone-50"
+            className="w-11 h-11 rounded-2xl bg-white text-[#0B3B2E] shadow-[0_3px_12px_rgba(0,0,0,0.10)] flex items-center justify-center transition-all active:scale-90 hover:bg-stone-50"
             title="Zoom Out"
             aria-label="Zoom out"
           >
-            <Minus size={16} />
+            <Minus size={22} />
           </button>
         </div>
       </div>
 
-      {/* 🛵 Sleek Delivery Partner Action Card */}
-      <div className="p-4 bg-gradient-to-b from-[#FDFBF7] to-white border-t border-[#EADBCA] flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="w-12 h-12 rounded-2xl bg-[#0F3D2E] text-[#D4AF37] flex items-center justify-center font-bold text-sm shrink-0 shadow-md">
-            <Bike size={24} />
-          </div>
+      <div className="flex items-center gap-3.5 rounded-3xl bg-white border border-stone-100 p-3 pr-4 shadow-[0_4px_20px_-6px_rgba(1,90,65,0.12)]">
+        <span className="w-16 h-16 rounded-full bg-[#E4F1E0] text-brand-green-dark flex items-center justify-center shrink-0">
+          <ScooterIcon size={42} />
+        </span>
 
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h4 className="text-sm font-extrabold text-[#0F3D2E] truncate">
-                {deliveryBoy?.name || "Empire Plaza Delivery Fleet"}
-              </h4>
-            </div>
-            <p className="text-xs text-stone-500 font-medium truncate mt-0.5">
-              {deliveryBoy
-                ? riderCoords
-                  ? "Rider is driving to your location with your food"
-                  : "Partner assigned • Heading to kitchen for pickup"
-                : "Connecting nearest delivery partner for swift dispatch"}
-            </p>
-          </div>
+        <div className="min-w-0 flex-1">
+          <h4 className="text-[15px] font-bold text-[#0B3B2E] leading-snug">
+            {deliveryBoy?.name || "Empire Plaza Delivery Fleet"}
+          </h4>
+          <p className="text-xs text-stone-500 mt-0.5 leading-snug">
+            {deliveryBoy
+              ? orderStatus === "out_for_delivery"
+                ? "On the way to your location with your food"
+                : "Partner assigned, heading to the kitchen"
+              : "Connecting nearest delivery partner for swift delivery"}
+          </p>
         </div>
 
-        {deliveryBoy?.phone && (
-          <a
-            href={`tel:${deliveryBoy.phone}`}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#0F3D2E] hover:bg-[#16533F] text-[#D4AF37] text-xs font-bold transition-all shadow-md active:scale-95 shrink-0"
+        {deliveryBoy?.call_available && orderStatus === "out_for_delivery" ? (
+          <button
+            type="button"
+            onClick={handleCallPartner}
+            disabled={isCalling}
+            className="disabled:opacity-60 flex items-center gap-2 px-4 py-2.5 rounded-full bg-brand-green-dark text-white text-xs font-bold transition-all active:scale-95 shrink-0"
           >
-            <Phone size={14} className="text-[#D4AF37]" />
-            <span>Call Partner</span>
-          </a>
+            <Phone size={14} />
+            <span>{isCalling ? "Calling..." : "Call"}</span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            aria-label="See order journey"
+            onClick={() =>
+              document.getElementById("order-journey")?.scrollIntoView({ behavior: "smooth", block: "start" })
+            }
+            className="w-9 h-9 flex items-center justify-center text-brand-green-dark shrink-0"
+          >
+            <ChevronRight size={26} />
+          </button>
         )}
       </div>
     </div>

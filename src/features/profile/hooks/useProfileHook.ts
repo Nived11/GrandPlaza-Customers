@@ -32,6 +32,7 @@ export interface DeliveryBoyInfo {
   id: number;
   name: string;
   phone: string;
+  call_available?: boolean;
   employee_id?: string | null;
   status: string;
   latitude?: number | null;
@@ -59,6 +60,7 @@ export interface Order {
   updated_at: string;
   packed_at?: string | null;
   packing_duration_mins?: number | null;
+  address_change_count?: number;
 }
 
 export const useProfileHook = () => {

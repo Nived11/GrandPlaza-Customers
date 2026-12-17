@@ -2,24 +2,25 @@
 
 import React, { useEffect, useState } from "react";
 import {
-  X,
-  MapPin,
-  Phone,
-  Receipt,
+  Activity,
   ArrowLeft,
+  Ban,
+  Check,
   CheckCircle2,
+  ChefHat,
   Clock,
-  Utensils,
-  Bike,
+  CookingPot,
   PackageCheck,
-  ShieldCheck,
-  ChevronRight,
+  Receipt,
+  Utensils,
 } from "lucide-react";
+import { ScooterIcon } from "../../order/components/ScooterIcon";
 import { toast } from "sonner";
 import { extractErrorMessages } from "@/utils/extractErrorMessages";
 import { getOrderDetailApi } from "../api/profileApi";
 import type { Order } from "../hooks/useProfileHook";
 import LiveOrderTrackingMap from "../../order/components/LiveOrderTrackingMap";
+import DeliveryAddressCard from "./DeliveryAddressCard";
 
 interface OrderDetailModalProps {
   orderId: number | null;
@@ -83,69 +84,65 @@ export default function OrderDetailModal({
 
   if (orderId == null) return null;
 
-  // Timeline Step Helper
-  const getStepIndex = (status: string) => {
-    switch (status) {
-      case "pending":
-        return 0;
-      case "preparing":
-        return 1;
-      case "ready_for_pickup":
-        return 2;
-      case "out_for_delivery":
-        return 3;
-      case "delivered":
-        return 4;
-      default:
-        return 0;
-    }
+  const formatTime = (value?: string | null) => {
+    if (!value) return null;
+    const date = new Date(value);
+    const time = date
+      .toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })
+      .toUpperCase();
+    const day =
+      date.toDateString() === new Date().toDateString()
+        ? "Today"
+        : date.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+    return `${day}, ${time}`;
   };
 
-  const currentStepIdx = order ? getStepIndex(order.status) : 0;
+  const status = order?.status ?? "pending";
+  const currentStepIdx =
+    status === "out_for_delivery" ? 2 : status === "delivered" ? 4 : 1;
+  const isPacked = status === "ready_for_pickup";
+
+  const BANNERS: Record<string, { icon: React.ElementType; title: string; desc: string }> = {
+    pending: { icon: Clock, title: "Order Received", desc: "The kitchen will start your food shortly." },
+    preparing: { icon: CookingPot, title: "Cooking in Kitchen", desc: "Your delicious food is being prepared!" },
+    ready_for_pickup: { icon: PackageCheck, title: "Food Packed & Ready", desc: "Waiting for a delivery partner to pick it up." },
+    out_for_delivery: { icon: ScooterIcon, title: "On the Way", desc: "Your food is heading to your doorstep!" },
+    delivered: { icon: CheckCircle2, title: "Delivered", desc: "Enjoy your meal!" },
+    cancelled: { icon: Ban, title: "Order Cancelled", desc: "This order was cancelled." },
+  };
+  const banner = BANNERS[status] ?? BANNERS.preparing;
+  const BannerIcon = banner.icon;
+  const StatusIcon = status === "preparing" ? ChefHat : banner.icon;
+  const isCancelled = status === "cancelled";
 
   const TIMELINE_STEPS = [
     {
       title: "Order Placed",
-      desc: "Order received by Empire Plaza kitchen",
-      time: order?.created_at
-        ? new Date(order.created_at).toLocaleTimeString("en-IN", {
-            hour: "numeric",
-            minute: "2-digit",
-          })
-        : null,
-      icon: Clock,
-    },
-    {
-      title: "Cooking in Kitchen",
-      desc: "Chef is preparing your fresh royal delicacies",
-      time: null,
+      desc: formatTime(order?.created_at) || "Order received",
       icon: Utensils,
     },
     {
-      title: "Food Packed & Ready",
-      desc: order?.packing_duration_mins
-        ? `Sealed in tamper-proof bags (${order.packing_duration_mins}m prep)`
-        : "Packed and sealed for pickup",
-      time: order?.packed_at
-        ? new Date(order.packed_at).toLocaleTimeString("en-IN", {
-            hour: "numeric",
-            minute: "2-digit",
-          })
-        : null,
-      icon: PackageCheck,
+      title: isPacked || currentStepIdx > 1 ? "Food Prepared" : "Preparing Your Food",
+      desc: isPacked
+        ? "Packed and ready for pickup"
+        : currentStepIdx > 1
+        ? formatTime(order?.packed_at) || "Packed"
+        : "In Kitchen",
+      icon: CookingPot,
     },
     {
       title: "Out for Delivery",
-      desc: order?.delivery_boy?.name
-        ? `${order.delivery_boy.name} is on the way to your doorstep`
-        : "Delivery partner heading with your hot meal",
-      time: null,
-      icon: Bike,
+      desc:
+        currentStepIdx < 2
+          ? "You'll be notified soon!"
+          : order?.delivery_boy?.name
+          ? `With ${order.delivery_boy.name}`
+          : "On the way to you",
+      icon: ScooterIcon,
     },
     {
       title: "Delivered",
-      desc: "Food delivered. Enjoy your royal meal!",
-      time: null,
+      desc: status === "delivered" ? "Enjoy your meal!" : "At your doorstep",
       icon: CheckCircle2,
     },
   ];
@@ -156,44 +153,44 @@ export default function OrderDetailModal({
       <div className="absolute inset-0" onClick={onClose} />
 
       {/* Main Container: Native app full-height sheet on mobile, rounded card on desktop */}
-      <div className="relative w-full h-[96dvh] sm:h-auto sm:max-h-[92vh] sm:max-w-2xl bg-[#FBF6EC] sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-in zoom-in-95 duration-200 z-10 border border-[#EADBCA]">
-        {/* ==========================================================
-            1. TOP APP BAR
-            ========================================================== */}
-        <div className="p-4 sm:p-5 bg-white border-b border-[#EADBCA] flex items-center justify-between shadow-xs shrink-0">
-          <div className="flex items-center gap-3">
+      <div className="relative w-full h-[96dvh] sm:h-auto sm:max-h-[92vh] sm:max-w-2xl bg-[#FCFAF3] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-in zoom-in-95 duration-200 z-10 border border-[#EADBCA]">
+        <div className="px-4 pt-4 pb-3 sm:px-6 sm:pt-5 flex items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-3.5 min-w-0">
             <button
               onClick={onClose}
-              className="w-9 h-9 rounded-full bg-[#FAF5EB] hover:bg-[#EADBCA]/60 text-[#0F3D2E] flex items-center justify-center transition-transform active:scale-95"
+              className="w-11 h-11 rounded-full bg-[#F6F3EA] border border-stone-100 text-brand-green-dark flex items-center justify-center shadow-sm transition-transform active:scale-95 shrink-0"
               aria-label="Back"
             >
-              <ArrowLeft size={18} />
+              <ArrowLeft size={21} />
             </button>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="font-['Playfair_Display'] text-lg sm:text-xl font-bold text-[#0F3D2E]">
-                  Order #{orderId}
-                </h3>
-              </div>
-              <p className="text-[11px] font-bold text-[#D9A441] tracking-wider uppercase">
+            <div className="min-w-0">
+              <h3 className="text-xl sm:text-2xl font-bold text-[#0B3B2E] leading-tight truncate">
+                Order #{orderId}
+              </h3>
+              <p className="text-[13px] font-medium text-brand-green-dark leading-tight">
                 Empire Plaza Dining
               </p>
             </div>
           </div>
 
           {order && (
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-[#0F3D2E] text-[#D9A441] border border-[#D9A441]/30 shadow-xs">
-                {order.status.replace(/_/g, " ")}
-              </span>
-            </div>
+            <span
+              className={`flex items-center gap-2 rounded-full px-3.5 py-2 text-[11px] font-bold uppercase tracking-wide border shrink-0 max-w-[46%] ${
+                isCancelled
+                  ? "bg-red-50 text-red-700 border-red-100"
+                  : "bg-[#E4F1E6] text-brand-green-dark border-[#D5E8D8]"
+              }`}
+            >
+              <StatusIcon size={17} className="shrink-0" />
+              <span className="leading-tight">{order.status.replace(/_/g, " ")}</span>
+            </span>
           )}
         </div>
 
         {/* ==========================================================
             2. SCROLLABLE CONTENT BODY
             ========================================================== */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
+        <div className="flex-1 overflow-y-auto px-4 pb-6 pt-1 sm:px-6 space-y-4">
           {loading || !order ? (
             <div className="space-y-4">
               <div className="h-64 rounded-3xl bg-stone-200/60 animate-pulse" />
@@ -202,6 +199,31 @@ export default function OrderDetailModal({
             </div>
           ) : (
             <>
+              <section
+                className={`flex items-center gap-4 rounded-3xl border px-5 py-4 ${
+                  isCancelled
+                    ? "bg-red-50 border-red-100 text-red-700"
+                    : "bg-[#EAF3E9] border-[#DCEADB] text-brand-green-dark"
+                }`}
+              >
+                <BannerIcon size={40} strokeWidth={1.8} className="shrink-0" />
+                <div className="min-w-0 flex-1">
+                  <h4 className="text-base font-bold leading-snug">{banner.title}</h4>
+                  <p className="text-[13px] text-stone-600 mt-0.5 leading-snug">{banner.desc}</p>
+                </div>
+                {isActive && (
+                  <span className="flex gap-2 shrink-0" aria-hidden="true">
+                    {[0, 200, 400].map((delay) => (
+                      <span
+                        key={delay}
+                        className="w-2.5 h-2.5 rounded-full bg-[#2E9E5B] animate-pulse"
+                        style={{ animationDelay: `${delay}ms` }}
+                      />
+                    ))}
+                  </span>
+                )}
+              </section>
+
               {/* ==========================================================
                   HERO LIVE TRACKING MAP (Active for all non-completed orders)
                   ========================================================== */}
@@ -225,83 +247,82 @@ export default function OrderDetailModal({
                   VERTICAL LIVE ORDER TIMELINE (Top Food Delivery App Standard!)
                   ========================================================== */}
               {order.status !== "cancelled" && (
-                <section className="bg-white rounded-3xl p-5 sm:p-6 border border-[#EADBCA] shadow-sm">
-                  <div className="flex items-center justify-between mb-4 pb-3 border-b border-[#FAF5EB]">
+                <section
+                  id="order-journey"
+                  className="bg-white rounded-3xl p-5 sm:p-6 border border-stone-100 shadow-[0_4px_20px_-6px_rgba(1,90,65,0.12)]"
+                >
+                  <div className="flex items-start justify-between gap-3 mb-5">
                     <div>
-                      <span className="text-[10px] font-black uppercase tracking-widest text-[#D9A441] block">
+                      <span className="flex items-center gap-3 text-xs font-bold uppercase tracking-wider text-[#1F9D4C]">
+                        <span className="w-8 h-8 rounded-full bg-[#FBF5D9] flex items-center justify-center">
+                          <Activity size={17} />
+                        </span>
                         Live Tracking
                       </span>
-                      <h4 className="font-['Playfair_Display'] text-base font-bold text-[#0F3D2E]">
-                        Order Journey
-                      </h4>
+                      <h4 className="text-xl font-bold text-[#0B3B2E] mt-1">Order Journey</h4>
                     </div>
 
-                    <span className="text-xs font-bold text-stone-500 bg-[#FAF5EB] px-3 py-1 rounded-full border border-[#EADBCA]">
-                      {order.status === "delivered" ? "Delivered" : "In Progress"}
+                    <span className="flex items-center gap-2 text-xs font-semibold text-brand-green-dark bg-[#E9F3E8] px-3.5 py-2 rounded-full shrink-0">
+                      <Clock size={16} />
+                      {order.status === "delivered" ? "Completed" : "In Progress"}
                     </span>
                   </div>
 
-                  {/* Vertical Timeline Stepper */}
-                  <div className="relative pl-2 sm:pl-4 space-y-6">
-                    {/* Connecting Vertical Track Line */}
-                    <div className="absolute left-[19px] sm:left-[27px] top-3 bottom-3 w-0.5 bg-stone-200" />
-
+                  <ol>
                     {TIMELINE_STEPS.map((step, idx) => {
                       const isPast = idx < currentStepIdx;
                       const isCurrent = idx === currentStepIdx;
                       const IconComponent = step.icon;
+                      const isLast = idx === TIMELINE_STEPS.length - 1;
 
                       return (
-                        <div key={step.title} className="relative flex items-start gap-4">
-                          {/* Step Icon Node */}
-                          <div
-                            className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center shrink-0 z-10 transition-all ${
+                        <li key={idx} className="relative flex items-center gap-5 pb-6 last:pb-0">
+                          {!isLast && (
+                            <span
+                              aria-hidden="true"
+                              className={`absolute left-[25px] top-[52px] bottom-0 border-l-2 border-dashed ${
+                                isPast ? "border-brand-green-dark/60" : "border-stone-200"
+                              }`}
+                            />
+                          )}
+                          <span
+                            className={`w-[52px] h-[52px] rounded-full flex items-center justify-center shrink-0 ${
                               isPast
-                                ? "bg-[#0F3D2E] text-[#D9A441] shadow-sm"
+                                ? "bg-brand-green-dark text-white"
                                 : isCurrent
-                                ? "bg-[#D9A441] text-white ring-4 ring-[#D9A441]/30 shadow-md animate-pulse"
-                                : "bg-white border-2 border-stone-200 text-stone-300"
+                                ? "bg-[#1F9D4C] text-white ring-[6px] ring-[#E3F2DC] ring-inset"
+                                : "bg-stone-100 text-stone-400"
                             }`}
                           >
-                            <IconComponent size={18} />
-                          </div>
+                            <IconComponent size={isCurrent ? 23 : 25} />
+                          </span>
 
-                          {/* Step Description */}
-                          <div className="min-w-0 flex-1 pt-0.5">
-                            <div className="flex items-center justify-between gap-2">
-                              <h5
-                                className={`text-sm font-extrabold ${
-                                  isCurrent
-                                    ? "text-[#0F3D2E]"
-                                    : isPast
-                                    ? "text-stone-800"
-                                    : "text-stone-400"
-                                }`}
-                              >
-                                {step.title}
-                              </h5>
-                              {step.time && (
-                                <span className="text-[11px] font-bold text-stone-500">
-                                  {step.time}
-                                </span>
-                              )}
-                            </div>
+                          <div className="min-w-0 flex-1">
+                            <h5
+                              className={`text-[15px] font-semibold ${
+                                isPast || isCurrent ? "text-[#0B3B2E]" : "text-stone-500"
+                              }`}
+                            >
+                              {step.title}
+                            </h5>
                             <p
-                              className={`text-xs mt-0.5 leading-relaxed ${
-                                isCurrent
-                                  ? "text-stone-700 font-semibold"
-                                  : isPast
-                                  ? "text-stone-500"
-                                  : "text-stone-400"
+                              className={`text-[13px] mt-0.5 leading-snug ${
+                                isCurrent ? "text-[#1F9D4C] font-medium" : "text-stone-500"
                               }`}
                             >
                               {step.desc}
                             </p>
                           </div>
-                        </div>
+
+                          {isPast && (
+                            <span className="w-9 h-9 rounded-full bg-[#E9F3E8] text-[#1F9D4C] flex items-center justify-center shrink-0">
+                              <Check size={20} strokeWidth={2.75} />
+                            </span>
+                          )}
+                        </li>
                       );
                     })}
-                  </div>
+                  </ol>
                 </section>
               )}
 
@@ -433,25 +454,7 @@ export default function OrderDetailModal({
                 </div>
               </section>
 
-              {/* ==========================================================
-                  DELIVERY ADDRESS CARD
-                  ========================================================== */}
-              <section className="bg-white rounded-3xl p-5 sm:p-6 border border-[#EADBCA] shadow-sm flex items-start gap-3.5">
-                <div className="w-10 h-10 rounded-2xl bg-[#0F3D2E] text-[#D9A441] flex items-center justify-center shrink-0 shadow-sm mt-0.5">
-                  <MapPin size={20} />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-[#D9A441] block">
-                    Delivering To
-                  </span>
-                  <p className="text-xs sm:text-sm font-bold text-stone-800 mt-0.5">
-                    {order.customer_name} • +91 {order.customer_phone}
-                  </p>
-                  <p className="text-xs text-stone-600 leading-relaxed mt-1 break-words">
-                    {order.delivery_address}
-                  </p>
-                </div>
-              </section>
+              <DeliveryAddressCard order={order} onChanged={setOrder} />
             </>
           )}
         </div>
