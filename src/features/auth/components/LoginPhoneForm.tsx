@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
 import useLogin from "../hook/useLogin";
 import useOtpTimer from "../hook/useOtpTimer";
+import { hasOtpSession } from "@/lib/firebaseAuth";
 import {
   getOtpRemainingCooldown,
   setOtpCooldown,
@@ -72,7 +73,7 @@ const LoginPhoneForm = ({
 
     // If cooldown is still active and active Firebase session exists, route directly to OTP verification
     const remaining = getOtpRemainingCooldown(phone);
-    if (remaining > 0 && typeof window !== 'undefined' && window.firebaseConfirmationResult) {
+    if (remaining > 0 && hasOtpSession(phone)) {
       onSuccess(phone);
       return;
     }
@@ -115,24 +116,18 @@ const LoginPhoneForm = ({
 
             {/* Status Title */}
             <h4 className="text-sm sm:text-base font-bold text-[#0F3D2E] tracking-wide">
-              Sending Verification Code
+              Sending OTP
             </h4>
 
             {/* Subtitle with Phone Number */}
             <p className="mt-1 text-xs text-[#1E2A22]/75 max-w-[250px]">
-              Dispatching secure SMS OTP to{" "}
+              to{" "}
               <span className="font-bold text-[#0F3D2E]">
                 {phone.length === 10
                   ? `+91 ${phone.slice(0, 5)} ${phone.slice(5)}`
                   : phone}
               </span>
             </p>
-
-            {/* Pulsing micro-badge */}
-            <div className="mt-3.5 inline-flex items-center gap-2 rounded-full bg-[#0F3D2E]/10 px-3 py-1 text-[11px] font-semibold text-[#0F3D2E]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#D9A441] animate-ping" />
-              <span>Securing connection...</span>
-            </div>
           </motion.div>
         )}
       </AnimatePresence>

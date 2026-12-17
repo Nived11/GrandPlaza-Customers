@@ -4,7 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { extractErrorMessages } from "@/utils/extractErrorMessages";
 import { VerifyOTPApi, firebaseVerifyApi } from "../api/authApi";
-import { confirmFirebaseOtp } from "@/lib/firebaseAuth";
+import { clearOtpSession, confirmFirebaseOtp, hasOtpSession } from "@/lib/firebaseAuth";
 
 const useVerifyOtp = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -39,7 +39,7 @@ const useVerifyOtp = () => {
       let isFirebaseSession = false;
 
       // 1. Try Firebase confirmation first if active
-      if (typeof window !== "undefined" && window.firebaseConfirmationResult) {
+      if (hasOtpSession(phoneNumber)) {
         isFirebaseSession = true;
         try {
           const fbResult = await confirmFirebaseOtp(otp);
@@ -73,9 +73,7 @@ const useVerifyOtp = () => {
       }
 
       if (data?.status === true) {
-        if (typeof window !== "undefined") {
-          window.firebaseConfirmationResult = undefined;
-        }
+        clearOtpSession();
 
         saveAuthSession(data);
 

@@ -239,14 +239,14 @@ const RegisterOtpForm = ({
 
             {/* Status Title */}
             <h4 className="text-sm sm:text-base font-bold text-[#0F3D2E] tracking-wide">
-              {isVerifying ? "Verifying Security Code" : "Resending New Code"}
+              {isVerifying ? "Verifying OTP" : "Sending OTP"}
             </h4>
 
             {/* Subtitle */}
             <p className="mt-1 text-xs text-[#1E2A22]/75 max-w-[250px]">
               {isVerifying
                 ? "Creating account and authenticating session..."
-                : `Dispatching new SMS OTP to ${formattedPhone}...`}
+                : `to ${formattedPhone}`}
             </p>
 
             {/* Pulsing micro-badge */}

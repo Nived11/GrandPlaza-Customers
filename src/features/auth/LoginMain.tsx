@@ -5,6 +5,7 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { useRouter, useSearchParams } from "next/navigation";
 import LoginForm from "./components/LoginForm";
+import { hasOtpSession } from "@/lib/firebaseAuth";
 
 const LoginMain = () => {
   const router = useRouter();
@@ -13,8 +14,7 @@ const LoginMain = () => {
   const showOtp =
     searchParams.get("step") === "otp" &&
     typeof window !== "undefined" &&
-    Boolean(sessionStorage.getItem("auth_phone")) &&
-    Boolean(window.firebaseConfirmationResult);
+    hasOtpSession(sessionStorage.getItem("auth_phone"));
 
   return (
     <main className="relative min-h-[100dvh] w-full overflow-x-hidden bg-[#FAF5EB] font-sans selection:bg-[#0F3D2E] selection:text-white">

@@ -1,5 +1,7 @@
 import {
+  PhoneAuthProvider,
   RecaptchaVerifier,
+  signInWithCredential,
   signInWithPhoneNumber,
   ConfirmationResult,
 } from "firebase/auth";
@@ -12,6 +14,41 @@ declare global {
     firebaseConfirmationResult?: ConfirmationResult;
   }
 }
+
+// The Firebase ConfirmationResult only lives in memory, and phones often reload the
+// page while the user is in the SMS app. Its verificationId is enough to confirm the
+// code, so that is kept in sessionStorage for the OTP screen to survive a reload.
+const OTP_SESSION_KEY = "ep_otp_session";
+const OTP_SESSION_TTL_MS = 10 * 60 * 1000;
+
+type StoredOtpSession = { verificationId: string; phone: string; at: number };
+
+const tenDigits = (phone: string) => phone.replace(/\D/g, "").slice(-10);
+
+const readOtpSession = (): StoredOtpSession | null => {
+  try {
+    const stored = JSON.parse(sessionStorage.getItem(OTP_SESSION_KEY) || "null");
+    if (!stored?.verificationId || Date.now() - stored.at > OTP_SESSION_TTL_MS) return null;
+    return stored as StoredOtpSession;
+  } catch {
+    return null;
+  }
+};
+
+/** True if an OTP was sent to this number and can still be entered. */
+export const hasOtpSession = (phone: string | null): boolean => {
+  if (typeof window === "undefined" || !phone) return false;
+  if (window.firebaseConfirmationResult) return true;
+  return readOtpSession()?.phone === tenDigits(phone);
+};
+
+export const clearOtpSession = () => {
+  if (typeof window === "undefined") return;
+  window.firebaseConfirmationResult = undefined;
+  try {
+    sessionStorage.removeItem(OTP_SESSION_KEY);
+  } catch {}
+};
 
 /**
  * Returns a stable singleton invisible reCAPTCHA verifier.
@@ -74,6 +111,12 @@ export const sendFirebaseOtp = async (
       verifier
     );
     window.firebaseConfirmationResult = confirmation;
+    try {
+      sessionStorage.setItem(
+        OTP_SESSION_KEY,
+        JSON.stringify({ verificationId: confirmation.verificationId, phone: digits, at: Date.now() })
+      );
+    } catch {}
     // A fast SMS may arrive before Firebase returns its confirmation session.
     // Only release the code once confirmation can safely use this new session.
     markSmsOtpReady(reception);
@@ -100,13 +143,19 @@ export const confirmFirebaseOtp = async (otpCode: string) => {
     throw new Error("Window is not defined");
   }
 
-  if (!window.firebaseConfirmationResult) {
+  const stored = readOtpSession();
+  if (!window.firebaseConfirmationResult && !stored) {
     throw new Error(
       "OTP session expired or not found. Please click 'Resend OTP'."
     );
   }
 
-  const userCredential = await window.firebaseConfirmationResult.confirm(otpCode);
+  const userCredential = window.firebaseConfirmationResult
+    ? await window.firebaseConfirmationResult.confirm(otpCode)
+    : await signInWithCredential(
+        auth,
+        PhoneAuthProvider.credential(stored!.verificationId, otpCode)
+      );
   const idToken = await userCredential.user.getIdToken(true);
 
   return {

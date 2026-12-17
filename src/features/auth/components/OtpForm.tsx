@@ -243,14 +243,14 @@ const OtpForm = ({
 
             {/* Status Title */}
             <h4 className="text-sm sm:text-base font-bold text-[#0F3D2E] tracking-wide">
-              {isVerifyingOtp ? "Verifying Security Code" : "Resending New Code"}
+              {isVerifyingOtp ? "Verifying OTP" : "Sending OTP"}
             </h4>
 
             {/* Subtitle */}
             <p className="mt-1 text-xs text-[#1E2A22]/75 max-w-[250px]">
               {isVerifyingOtp
-                ? "Authenticating your session securely..."
-                : `Dispatching new SMS OTP to ${formattedPhone}...`}
+                ? "Please wait..."
+                : `to ${formattedPhone}`}
             </p>
 
             {/* Pulsing micro-badge */}

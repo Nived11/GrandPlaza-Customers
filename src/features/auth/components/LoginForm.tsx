@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import LoginPhoneForm from "./LoginPhoneForm";
 import OtpForm from "./OtpForm";
+import { hasOtpSession } from "@/lib/firebaseAuth";
 
 const LoginForm = () => {
   const router = useRouter();
@@ -20,8 +21,7 @@ const LoginForm = () => {
   const isStepOtp = searchParams.get("step") === "otp";
   const hasValidOtpSession =
     typeof window !== "undefined" &&
-    Boolean(sessionStorage.getItem("auth_phone")) &&
-    Boolean(window.firebaseConfirmationResult);
+    hasOtpSession(sessionStorage.getItem("auth_phone"));
   const showOtp = isStepOtp && hasValidOtpSession;
 
   useEffect(() => {

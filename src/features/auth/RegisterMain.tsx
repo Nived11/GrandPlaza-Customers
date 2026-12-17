@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useRouter, useSearchParams } from "next/navigation";
 import RegisterForm from "./components/RegisterForm";
 import RegisterOtpForm from "./components/RegisterOtpForm";
+import { hasOtpSession } from "@/lib/firebaseAuth";
 
 const RegisterMain = () => {
   const router = useRouter();
@@ -13,8 +14,7 @@ const RegisterMain = () => {
   const isStepOtp = searchParams.get("step") === "otp";
   const hasValidOtpSession =
     typeof window !== "undefined" &&
-    Boolean(sessionStorage.getItem("register_phone")) &&
-    Boolean(window.firebaseConfirmationResult);
+    hasOtpSession(sessionStorage.getItem("register_phone"));
   const showOtp = isStepOtp && hasValidOtpSession;
 
   const [phone, setPhone] = useState(() => {
