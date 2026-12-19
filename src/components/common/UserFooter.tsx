@@ -187,6 +187,9 @@ export default function UserFooter() {
             &copy; {new Date().getFullYear()} EMPIRE PLAZA. ALL RIGHTS RESERVED.
           </p>
           <div className="flex items-center gap-4 uppercase tracking-widest">
+            <Link href="/faq" className="hover:text-[var(--brand-gold)] transition-colors flex items-center gap-1">
+              <span className="text-[var(--brand-gold)]">&gt;</span> FAQ
+            </Link>
             <Link href="/terms" className="hover:text-[var(--brand-gold)] transition-colors flex items-center gap-1">
               <span className="text-[var(--brand-gold)]">&gt;</span> Terms
             </Link>

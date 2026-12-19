@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { ChevronDown } from 'lucide-react';
+import Link from 'next/link';
+import { ChevronDown, ArrowRight } from 'lucide-react';
 import axiosInstance from '@/lib/axios';
 
 interface FaqItem {
@@ -122,6 +123,16 @@ export default function FaqSection() {
                   </div>
                 );
               })}
+            </div>
+
+            <div className="relative z-10 mt-5 flex justify-center lg:justify-start">
+              <Link
+                href="/faq"
+                className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#0F3D2E] hover:text-[var(--brand-gold)] transition-colors"
+              >
+                <span>View All 20 FAQs</span>
+                <ArrowRight size={14} />
+              </Link>
             </div>
             
           </div>
