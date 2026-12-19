@@ -3,6 +3,15 @@
 import { useEffect, useState, useCallback } from "react";
 import axiosInstance from "@/lib/axios";
 
+export interface OfferBannerSlide {
+  id: number;
+  title: string;
+  subtitle: string;
+  badgeText: string;
+  image: string | null;
+  hideTextOverlay: boolean;
+}
+
 export interface StoreStatusData {
   isOpen: boolean;
   isManuallyOpen: boolean;
@@ -18,6 +27,7 @@ export interface StoreStatusData {
   offerBadgeText: string;
   offerBannerImage: string | null;
   hideTextOverlay: boolean;
+  activeOfferBanners: OfferBannerSlide[];
   isOfferCardActive: boolean;
   celebrationMode: boolean;
   celebrationTheme: string;
@@ -42,6 +52,7 @@ let globalStatus: StoreStatusData = {
   offerBadgeText: "Late Night Special",
   offerBannerImage: null,
   hideTextOverlay: false,
+  activeOfferBanners: [],
   isOfferCardActive: true,
   celebrationMode: false,
   celebrationTheme: "christmas",
@@ -88,6 +99,17 @@ async function fetchGlobalStoreStatus(force = false): Promise<StoreStatusData> {
         const offerBadgeText = d.offerBadgeText ?? d.offer_badge_text ?? "Late Night Special";
         const offerBannerImage = d.offerBannerImage ?? d.offer_banner_image ?? null;
         const hideTextOverlay = Boolean(d.hideTextOverlay ?? d.hide_text_overlay ?? false);
+        const rawBanners = d.activeOfferBanners ?? d.active_offer_banners;
+        const activeOfferBanners: OfferBannerSlide[] = Array.isArray(rawBanners)
+          ? rawBanners.map((b: any) => ({
+              id: Number(b.id),
+              title: String(b.title ?? ""),
+              subtitle: String(b.subtitle ?? ""),
+              badgeText: String(b.badgeText ?? b.badge_text ?? ""),
+              image: b.image ?? null,
+              hideTextOverlay: Boolean(b.hideTextOverlay ?? b.hide_text_overlay ?? false),
+            }))
+          : [];
         const isOfferCardActive =
           d.isOfferCardActive !== undefined
             ? Boolean(d.isOfferCardActive)
@@ -112,6 +134,7 @@ async function fetchGlobalStoreStatus(force = false): Promise<StoreStatusData> {
           offerBadgeText,
           offerBannerImage,
           hideTextOverlay,
+          activeOfferBanners,
           isOfferCardActive,
           celebrationMode,
           celebrationTheme,
