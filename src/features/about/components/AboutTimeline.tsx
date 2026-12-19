@@ -10,7 +10,7 @@ const timelineData = [
     title: "The Legacy Begins",
     exp: "A hospitality journey starts in Nashik.",
     desc: "Our connection with hospitality stems from a family legacy that began in 1927, when our grandfather started his restaurant business in Nashik, Maharashtra, laying the foundation for generations to come.",
-    image: "/img1927.png"
+    image: "/img1927.webp"
   },
   {
     year: "2000",
@@ -18,7 +18,7 @@ const timelineData = [
     title: "Entrepreneurial Vision",
     exp: "Guided by discipline and hard work.",
     desc: "Inspired by the dedication and perseverance of a farmer father, the independent entrepreneurial journey began. It was built on the core values of consistency, patience, and a strong desire to create lasting value.",
-    image: "/img2000new.png"
+    image: "/img2000new.webp"
   },
   {
     year: "2026",
@@ -26,7 +26,7 @@ const timelineData = [
     title: "26+ Years of Experience",
     exp: "Leading a team of 220+ professionals.",
     desc: "Today, as leaders of Empire Plaza and HUYS Global Ventures, our journey spans hospitality, real estate, and construction. We focus on building strong teams, innovation, and continuous human development.",
-    image: "/img2026.png"
+    image: "/img2026.webp"
   },
   {
     year: "FUTURE",
@@ -34,7 +34,7 @@ const timelineData = [
     title: "A Lasting Legacy",
     exp: "Taking authentic flavours to the world.",
     desc: "Our ambition is to establish a strong global presence, introducing diverse cuisines across continents. We aim to create ventures recognized for quality, purpose, and a positive impact on society.",
-    image: "/futurenew.png"
+    image: "/futurenew.webp"
   }
 ];
 
@@ -77,7 +77,7 @@ export default function AboutTimeline() {
 
           {/* 🌟 1. Updated with imgcorner.png */}
           <img
-            src="/imgcorner.png"
+            src="/imgcorner.webp"
             alt="Timeline Background"
             className="hidden lg:block absolute inset-0 w-full h-full object-cover lg:object-contain opacity-30 lg:left-[-280px] xl:left-[150px] "
           />
@@ -90,7 +90,7 @@ export default function AboutTimeline() {
 
           {/* A Journey Of Goodness Badge */}
           <div className="absolute bottom-1 left-1/2 -translate-x-1/2 lg:bottom-auto lg:left-auto lg:right-[-5%] xl:right-[10%] lg:top-1/2 lg:-translate-y-1/2 w-[90px] lg:w-[110px] xl:w-[130px] h-[90px] lg:h-[110px] xl:h-[130px] flex flex-col items-center justify-center ">
-            <img src="/leaf.png" alt="Leaf" className="w-5 xl:w-12 mb-1 opacity-80" />
+            <img src="/leaf.webp" alt="Leaf" className="w-5 xl:w-12 mb-1 opacity-80" />
             <span className="text-[7px] xl:text-[10px] font-bold text-black/60 uppercase tracking-[0.3em] text-center leading-relaxed">
               A Journey<br />Of Goodness
             </span>

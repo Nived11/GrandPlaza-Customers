@@ -451,6 +451,28 @@ export default function OrderDetailModal({
                     </span>
                   </div>
 
+                  {(() => {
+                    // Whatever is left of the total after items, GST and delivery is packing
+                    const packing =
+                      Number(order.total_price) -
+                      Number(order.gst_amount || 0) -
+                      Number(order.delivery_fee || 0) -
+                      order.items.reduce((acc, curr) => acc + Number(curr.line_total), 0);
+                    return packing >= 0.01 ? (
+                      <div className="flex justify-between">
+                        <span>Packing Charges</span>
+                        <span className="font-bold text-stone-800">₹{packing.toFixed(2)}</span>
+                      </div>
+                    ) : null;
+                  })()}
+
+                  {Number(order.gst_amount) > 0 && (
+                    <div className="flex justify-between">
+                      <span>GST</span>
+                      <span className="font-bold text-stone-800">₹{order.gst_amount}</span>
+                    </div>
+                  )}
+
                   <div className="flex justify-between">
                     <span>Delivery Fee</span>
                     <span className="font-bold text-stone-800">

@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const carouselImages = [
-  "/family.png",
+  "/family.webp",
   "https://images.unsplash.com/photo-1600891964092-4316c288032e?auto=format&fit=crop&w=600&q=80",
   "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=600&q=80"
 ];
@@ -30,27 +30,27 @@ export default function AboutHero() {
       {/* 🌟 BACKGROUND DECORATIONS (  ) */}
       <div className="absolute inset-0 z-0 pointer-events-none">
         <img 
-          src="/shefcap.png" 
+          src="/shefcap.webp" 
           alt="Chef Cap" 
           className="absolute top-[5%] lg:top-[10%] -left-[10%] lg:left-[5%] w-[120px] sm:w-[180px] lg:w-[250px] opacity-20 object-contain"
         />
         <img 
-          src="/plateimage.png" 
+          src="/plateimage.webp" 
           alt="Plate" 
           className="hidden sm:block absolute top-[5%] lg:top-[8%] -right-[15%] lg:right-[5%] w-[150px] sm:w-[200px] lg:w-[250px] opacity-20 object-contain"
         />
         <img 
-          src="/leaf2.png" 
+          src="/leaf2.webp" 
           alt="Leaf Decoration" 
           className="absolute top-[76%] lg:top-[62%] left-[0%] lg:left-[21%] w-[80px] sm:w-[120px] lg:w-[150px] opacity-70 object-contain"
         />
         <img 
-          src="/leaf1.png" 
+          src="/leaf1.webp" 
           alt="Leaf Decoration" 
           className="hidden sm:block absolute top-[35%] lg:top-[70%] right-[6%] lg:right-[26%] w-[80px] sm:w-[120px] lg:w-[150px] opacity-70 object-contain"
         />
         <img 
-          src="/leaf.png" 
+          src="/leaf.webp" 
           alt="Small Leaf" 
           className="absolute top-[36%] lg:top-[33%] left-[50%] w-[25px] sm:w-[35px] opacity-50 object-contain"
         />

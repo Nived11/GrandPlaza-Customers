@@ -26,11 +26,11 @@ const CONTACT_LINK_CLASS_NAME = `
 `;
 
 const LEAVES = [
-  { src: "leaf-01.png", className: "top-[4px] -left-[41px] w-[70px] -rotate-45 opacity-85 blur-[1.4px] min-[600px]:-top-[5px] min-[600px]:-left-[4px] min-[600px]:w-[100px]" },
-  { src: "leaf-01.png", className: "top-[85px] left-[34%] hidden w-[135px] rotate-12 opacity-80 blur-[1.5px] min-[1100px]:block" },
-  { src: "leaf-04.png", className: "-bottom-[6px] -left-[70px] w-[190px] -rotate-12 blur-[4px]" },
-  { src: "leaf-01.png", className: "top-[16px] -right-[45px] w-[92px] -rotate-[26deg] blur-[2px] min-[600px]:-top-[19px] min-[600px]:-right-[63px] min-[600px]:w-[150px]" },
-  { src: "leaf-02.png", className: "-right-[48px] -bottom-[19px] w-[177px] -rotate-[35deg] blur-[4px]" },
+  { src: "leaf-01.webp", className: "top-[4px] -left-[41px] w-[70px] -rotate-45 opacity-85 blur-[1.4px] min-[600px]:-top-[5px] min-[600px]:-left-[4px] min-[600px]:w-[100px]" },
+  { src: "leaf-01.webp", className: "top-[85px] left-[34%] hidden w-[135px] rotate-12 opacity-80 blur-[1.5px] min-[1100px]:block" },
+  { src: "leaf-04.webp", className: "-bottom-[6px] -left-[70px] w-[190px] -rotate-12 blur-[4px]" },
+  { src: "leaf-01.webp", className: "top-[16px] -right-[45px] w-[92px] -rotate-[26deg] blur-[2px] min-[600px]:-top-[19px] min-[600px]:-right-[63px] min-[600px]:w-[150px]" },
+  { src: "leaf-02.webp", className: "-right-[48px] -bottom-[19px] w-[177px] -rotate-[35deg] blur-[4px]" },
 ];
 
 export default function ContactMain() {
@@ -92,7 +92,7 @@ export default function ContactMain() {
       <div className="pointer-events-none absolute -top-[20px] -right-[32px] bottom-[58px] left-[32px] -z-2 hidden after:absolute
         after:inset-0 after:bg-[linear-gradient(90deg,rgba(250,248,244,0.45),transparent_50%)] after:content-['']
         min-[1100px]:block" aria-hidden="true">
-        <Image src="/images/contact/contact-scene-no-sign-v3.png" alt="" fill priority
+        <Image src="/images/contact/contact-scene-no-sign-v3.webp" alt="" fill priority
           sizes="100vw" quality={90} className="object-fill object-top" />
       </div>
       <div className="pointer-events-none absolute inset-0 z-1" aria-hidden="true">
@@ -191,7 +191,7 @@ export default function ContactMain() {
           min-[1100px]:pt-[25px]">
           <div className="mx-auto block w-full overflow-hidden rounded-[18px] min-[600px]:max-w-[360px]
             min-[600px]:rounded-[120px_120px_18px_18px] min-[1100px]:hidden">
-            <Image src="/images/contact/contact-scene-no-sign-v3.png"
+            <Image src="/images/contact/contact-scene-no-sign-v3.webp"
               alt="Chicken biryani served in a copper handi with mint, raita and spices"
               width={1774} height={887}
               className="block aspect-[1.15] h-auto w-full object-cover object-right min-[600px]:aspect-auto min-[600px]:h-[410px]"

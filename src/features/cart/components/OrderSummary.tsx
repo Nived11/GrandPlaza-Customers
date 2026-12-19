@@ -1,5 +1,6 @@
 "use client";
 
+import { gstOn } from "@/features/cart/gst";
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useSelector } from "react-redux";
@@ -13,6 +14,7 @@ const OrderSummary = () => {
   const router = useRouter();
   const [isCheckoutLoading, setIsCheckoutLoading] = useState(false);
   const [baseFee, setBaseFee] = useState<number>(20);
+  const [gstPercent, setGstPercent] = useState<number>(5);
   const [specialNote, setSpecialNote] = useState<string>("");
   const storeStatus = useStoreStatus();
 
@@ -45,6 +47,7 @@ const OrderSummary = () => {
         if (isMounted && res.data) {
           const b = Number(res.data.base_delivery_charge ?? res.data.baseDeliveryCharge ?? 20);
           setBaseFee(b);
+          setGstPercent(Number(res.data.gst_percent ?? 5));
         }
       })
       .catch(() => {});
@@ -71,7 +74,8 @@ const OrderSummary = () => {
 
   // Delivery fee: based on configured base fee if items in cart, 0 if empty
   const deliveryFee = cartItems.length > 0 ? baseFee : 0;
-  const totalPayable = itemsTotal + packingTotal + deliveryFee;
+  const gstAmount = gstOn(itemsTotal + packingTotal, gstPercent);
+  const totalPayable = itemsTotal + packingTotal + gstAmount + deliveryFee;
 
   const handleCheckout = async () => {
     if (cartItems.length === 0) {
@@ -135,6 +139,13 @@ const OrderSummary = () => {
             <span className="font-semibold text-slate-800">
               ₹{packingTotal.toFixed(2)}
             </span>
+          </div>
+        )}
+
+        {gstAmount > 0 && (
+          <div className="flex justify-between items-center text-slate-600">
+            <span>GST ({gstPercent}%)</span>
+            <span className="font-semibold text-slate-800">₹{gstAmount.toFixed(2)}</span>
           </div>
         )}
 

@@ -46,8 +46,8 @@ const RegisterMain = () => {
   useEffect(() => {
     const mobileBg = new Image();
     const desktopBg = new Image();
-    mobileBg.src = "/login-mobile-bg.png";
-    desktopBg.src = "/images/auth/authbg.png";
+    mobileBg.src = "/login-mobile-bg.webp";
+    desktopBg.src = "/images/auth/authbg.webp";
   }, []);
 
   /* Registration successful -> go to OTP step */
@@ -86,7 +86,7 @@ const RegisterMain = () => {
         {/* Top Hero Image Banner */}
         <div className="relative w-full h-[31vh] min-h-[200px] max-h-[265px] overflow-hidden flex-shrink-0">
           <img
-            src="/login-mobile-bg.png"
+            src="/login-mobile-bg.webp"
             alt="Empire Plaza Ambiance"
             className="absolute inset-0 w-full h-full object-cover object-center"
           />
@@ -106,7 +106,7 @@ const RegisterMain = () => {
           {/* Gold Logo on the Green Architectural Wall */}
           <div className="absolute right-5 top-[20%] sm:top-[22%] z-20 pointer-events-none">
             <img
-              src="/empiregoldlogo.png"
+              src="/empiregoldlogo.webp"
               alt="Empire Plaza"
               className="w-[115px] sm:w-[130px] h-auto drop-shadow-[0_4px_12px_rgba(0,0,0,0.7)]"
             />
@@ -144,13 +144,13 @@ const RegisterMain = () => {
 
           {/* Golden Leaves Botanical Watermarks */}
           <img
-            src="/leaf2.png"
+            src="/leaf2.webp"
             alt=""
             aria-hidden="true"
             className="absolute -top-6 -left-6 w-32 sm:w-40 h-auto opacity-35 pointer-events-none -rotate-12 select-none"
           />
           <img
-            src="/leaf3.png"
+            src="/leaf3.webp"
             alt=""
             aria-hidden="true"
             className="absolute -bottom-8 -right-8 w-36 sm:w-44 h-auto opacity-30 pointer-events-none select-none"
@@ -166,12 +166,12 @@ const RegisterMain = () => {
               className="flex flex-col items-center justify-center mb-2"
             >
               <img
-                src="/images/auth/leaficon.png"
+                src="/images/auth/leaficon.webp"
                 alt=""
                 className="h-6 w-6 sm:h-7 sm:w-7 object-contain -mb-2"
               />
               <img
-                src="/empireplaza.png"
+                src="/empireplaza.webp"
                 alt="Empire Plaza"
                 className="w-[125px] sm:w-[140px] h-auto object-contain drop-shadow-sm"
               />
@@ -249,7 +249,7 @@ const RegisterMain = () => {
       <div className="hidden lg:flex min-h-screen w-full relative overflow-hidden bg-[#FBF6EC]">
         {/* Full-width Background Image */}
         <img
-          src="/images/auth/authbg.png"
+          src="/images/auth/authbg.webp"
           alt=""
           aria-hidden="true"
           className="absolute inset-0 h-full w-full object-cover object-center pointer-events-none"
@@ -279,7 +279,7 @@ const RegisterMain = () => {
             {/* Empire Gold Logo */}
             <div className="mb-4">
               <img
-                src="/empiregoldlogo.png"
+                src="/empiregoldlogo.webp"
                 alt="Empire Plaza"
                 className="w-[170px] xl:w-[200px] h-auto drop-shadow-[0_4px_16px_rgba(0,0,0,0.7)]"
               />
@@ -335,7 +335,7 @@ const RegisterMain = () => {
             {/* Leaf Icon */}
             <div className="mb-2 flex justify-center">
               <img
-                src="/images/auth/leaficon.png"
+                src="/images/auth/leaficon.webp"
                 alt=""
                 aria-hidden="true"
                 className="h-8 w-8 sm:h-9 sm:w-9 object-contain -mb-4"
@@ -345,7 +345,7 @@ const RegisterMain = () => {
             {/* Brand Logo */}
             <div className="mb-3.5 flex justify-center">
               <img
-                src="/empireplaza.png"
+                src="/empireplaza.webp"
                 alt="Empire Plaza"
                 className="w-[165px] lg:w-[175px] h-auto object-contain drop-shadow-sm"
               />

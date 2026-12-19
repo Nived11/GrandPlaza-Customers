@@ -3,6 +3,8 @@ import { Plus_Jakarta_Sans } from "next/font/google";
 import "@/app/globals.css";
 import { Toaster } from "sonner";
 import Script from "next/script";
+import { Suspense } from "react";
+import NavigationLoader from "@/components/common/NavigationLoader";
 import ReduxProvider from "@/redux/provider";
 import QueryProvider from "@/providers/QueryProvider";
 
@@ -37,6 +39,10 @@ export default function RootLayout({
             {children}
           </QueryProvider>
         </ReduxProvider>
+
+        <Suspense fallback={null}>
+          <NavigationLoader />
+        </Suspense>
 
         <Toaster
           position="top-center"

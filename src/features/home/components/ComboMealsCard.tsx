@@ -39,7 +39,7 @@ export default function ComboMealsCard() {
       {/* 📸 Local Transparent PNG Image Section */}
       <div className="absolute right-[25px] lg:right-[-0px] top-[50%] lg:top-[60%] -translate-y-1/2 w-[45%] lg:w-[50%] h-[75%] lg:h-[55%] flex items-center lg:items-end justify-end pointer-events-none">
         <img 
-          src="/combo.png" 
+          src="/combo.webp" 
           alt="Combo Meal" 
           className="w-full h-full object-contain scale-[0.85] sm:scale-100 lg:scale-[1.15] origin-right drop-shadow-[0_15px_25px_rgba(0,0,0,0.6)] group-hover:scale-[0.9] sm:group-hover:scale-105 lg:group-hover:scale-[1.2] transition-transform duration-500" 
         />

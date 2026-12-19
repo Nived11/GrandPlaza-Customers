@@ -11,7 +11,7 @@ export default function MenuHero({ onExploreClick }: MenuHeroProps) {
     <section className="relative w-full overflow-hidden bg-[#faf7ef]">
       <div className="relative w-full min-h-[250px] sm:min-h-[290px] lg:min-h-[340px]">
         <img
-          src="/images/menu/header.png"
+          src="/images/menu/header.webp"
           alt="Empire Plaza Menu"
           className="absolute inset-0 w-full h-full object-cover object-center"
         />

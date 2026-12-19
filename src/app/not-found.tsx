@@ -6,7 +6,7 @@ export default function NotFound() {
   return (
     <div className="empire-geometric-bg min-h-[100dvh] flex flex-col items-center justify-center text-center px-6 py-10">
       <Image
-        src="/empiregoldlogo.png"
+        src="/empiregoldlogo.webp"
         alt="Empire Plaza"
         width={220}
         height={90}

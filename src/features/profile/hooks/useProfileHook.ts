@@ -49,6 +49,7 @@ export interface Order {
   special_instructions: string;
   total_price: string;
   delivery_fee?: string | null;
+  gst_amount?: string | null;
   delivery_distance_km?: number | null;
   delivery_latitude?: number | null;
   delivery_longitude?: number | null;

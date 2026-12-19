@@ -159,7 +159,7 @@ const BannerSection = ({ data = [], onBannerClick }: BannerSectionProps) => {
                   </div>
 
                   <img
-                    src="/leaves.png"
+                    src="/leaves.webp"
                     alt="Leaves decoration"
                     className="absolute top-[-130%] -left-[65px] h-[800px] sm:h-[80px] lg:top-[54%] lg:-translate-y-1/2 lg:-left-[160px] lg:h-[150%] w-auto object-contain z-20 pointer-events-none drop-shadow-md lg:drop-shadow-xl"
                   />

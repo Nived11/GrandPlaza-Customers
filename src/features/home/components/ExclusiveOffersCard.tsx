@@ -41,8 +41,8 @@ export default function ExclusiveOffersCard() {
                 : storeStatus.offerSubtitle || "",
             image:
               isChristmas && !storeStatus.offerBannerImage
-                ? "/christmas-banner.jpg"
-                : storeStatus.offerBannerImage || "/offers-banner.jpg",
+                ? "/christmas-banner.webp"
+                : storeStatus.offerBannerImage || "/offers-banner.webp",
             hideTextOverlay: Boolean(
               storeStatus.hideTextOverlay ||
                 (!storeStatus.offerTitle &&
@@ -57,7 +57,7 @@ export default function ExclusiveOffersCard() {
       slide.hideTextOverlay ||
         (!slide.title && !slide.subtitle && !slide.badgeText)
     );
-    const bannerSrc = slide.image || "/offers-banner.jpg";
+    const bannerSrc = slide.image || "/offers-banner.webp";
 
     return (
       <Link

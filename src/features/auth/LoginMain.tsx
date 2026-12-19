@@ -28,7 +28,7 @@ const LoginMain = () => {
         {/* Top Hero Image Banner */}
         <div className="relative w-full h-[44vh] min-h-[290px] max-h-[380px] overflow-hidden flex-shrink-0">
           <Image
-            src="/login-mobile-bg.png"
+            src="/login-mobile-bg.webp"
             alt="Empire Plaza Ambiance"
             fill
             priority
@@ -52,7 +52,7 @@ const LoginMain = () => {
           {/* Gold Logo on the Green Architectural Wall */}
           <div className="absolute right-5 top-[24%] sm:top-[26%] z-20 pointer-events-none">
             <img
-              src="/empiregoldlogo.png"
+              src="/empiregoldlogo.webp"
               alt="Empire Plaza"
               className="w-[125px] sm:w-[145px] h-auto drop-shadow-[0_4px_12px_rgba(0,0,0,0.7)]"
             />
@@ -90,13 +90,13 @@ const LoginMain = () => {
 
           {/* Golden Leaves Botanical Watermarks */}
           <img
-            src="/leaf2.png"
+            src="/leaf2.webp"
             alt=""
             aria-hidden="true"
             className="absolute -top-6 -left-6 w-32 sm:w-40 h-auto opacity-35 pointer-events-none -rotate-12 select-none"
           />
           <img
-            src="/leaf3.png"
+            src="/leaf3.webp"
             alt=""
             aria-hidden="true"
             className="absolute -bottom-8 -right-8 w-36 sm:w-44 h-auto opacity-30 pointer-events-none select-none"
@@ -112,12 +112,12 @@ const LoginMain = () => {
               className="flex flex-col items-center justify-center mb-3"
             >
               <img
-                src="/images/auth/leaficon.png"
+                src="/images/auth/leaficon.webp"
                 alt=""
                 className="h-8 w-8 object-contain -mb-2.5"
               />
               <img
-                src="/empireplaza.png"
+                src="/empireplaza.webp"
                 alt="Empire Plaza"
                 className="w-[145px] sm:w-[160px] h-auto object-contain drop-shadow-sm"
               />
@@ -167,7 +167,7 @@ const LoginMain = () => {
       <div className="hidden lg:flex min-h-screen w-full relative overflow-hidden bg-[#FBF6EC]">
         {/* Full-width Background Image (Food on left, curved line, cream on right) */}
         <Image
-          src="/images/auth/authbg.png"
+          src="/images/auth/authbg.webp"
           alt=""
           aria-hidden="true"
           fill
@@ -201,7 +201,7 @@ const LoginMain = () => {
             {/* Empire Gold Logo */}
             <div className="mb-4">
               <img
-                src="/empiregoldlogo.png"
+                src="/empiregoldlogo.webp"
                 alt="Empire Plaza"
                 className="w-[170px] xl:w-[200px] h-auto drop-shadow-[0_4px_16px_rgba(0,0,0,0.7)]"
               />
@@ -257,7 +257,7 @@ const LoginMain = () => {
             {/* Leaf Icon */}
             <div className="mb-2 flex justify-center">
               <img
-                src="/images/auth/leaficon.png"
+                src="/images/auth/leaficon.webp"
                 alt=""
                 aria-hidden="true"
                 className="h-8 w-8 sm:h-9 sm:w-9 object-contain -mb-4"
@@ -267,7 +267,7 @@ const LoginMain = () => {
             {/* Brand Logo */}
             <div className="mb-3.5 flex justify-center">
               <img
-                src="/empireplaza.png"
+                src="/empireplaza.webp"
                 alt="Empire Plaza"
                 className="w-[165px] lg:w-[175px] h-auto object-contain drop-shadow-sm"
               />

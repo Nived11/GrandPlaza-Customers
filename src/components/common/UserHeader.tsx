@@ -349,7 +349,7 @@ export default function UserHeader() {
               className="relative w-32 h-30 flex items-center justify-center mt-1"
             >
               <Image
-                src="/empireplaza.png"
+                src="/empireplaza.webp"
                 alt="Empire Plaza Logo"
                 fill
                 className="object-contain p-1"
@@ -655,7 +655,7 @@ export default function UserHeader() {
               className="relative w-[110px] h-[26px] flex items-center justify-center mt-2"
             >
               <Image
-                src="/empireplaza.png"
+                src="/empireplaza.webp"
                 alt="Logo"
                 fill
                 className="object-contain"

@@ -11,7 +11,7 @@ export default function MenuMoodSection() {
       <div className="mx-auto max-w-[1200px]">
         <div className="relative min-h-[145px] overflow-hidden rounded-[22px] bg-[var(--brand-green-dark)] shadow-sm sm:min-h-[160px] lg:min-h-[170px]">
           <img
-            src="/images/menu/footer.png"
+            src="/images/menu/footer.webp"
             alt="Empire Plaza dining"
             className="absolute inset-0 h-full w-full object-cover object-center"
           />

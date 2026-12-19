@@ -736,7 +736,7 @@ const RegisterForm = ({
 
         {/* Decorative Leaf */}
         <img
-          src="/images/auth/btnbg.png"
+          src="/images/auth/btnbg.webp"
           alt=""
           aria-hidden="true"
           className="

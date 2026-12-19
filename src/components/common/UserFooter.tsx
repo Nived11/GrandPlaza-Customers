@@ -36,7 +36,7 @@ export default function UserFooter() {
             <Link href="/" className="block mb-1">
               <div className="relative w-40 h-16">
                 <Image 
-                  src="/empiregoldlogo.png" 
+                  src="/empiregoldlogo.webp" 
                   alt="Empire Plaza Logo" 
                   fill 
                   className="object-contain object-left drop-shadow-md"

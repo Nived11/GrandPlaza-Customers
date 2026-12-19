@@ -73,7 +73,7 @@ export default function FaqSection() {
             {/* 🌟 Mobile Background Image (Only visible on mobile behind FAQs) */}
             <div className="absolute inset-0 z-0 lg:hidden flex justify-center items-center pointer-events-none overflow-hidden">
               <img 
-                src="/faqimg.png" 
+                src="/faqimg.webp" 
                 alt="FAQ Background" 
                 className="w-[85%] h-auto object-contain opacity-15" 
               />
@@ -143,7 +143,7 @@ export default function FaqSection() {
             <div className="absolute w-[300px] h-[300px] bg-[var(--brand-gold)]/5 rounded-full blur-[60px] -z-10"></div>
             
             <img 
-              src="/faqimg.png" 
+              src="/faqimg.webp" 
               alt="FAQ Illustration" 
               className="w-[80%] max-w-[500px] object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.08)] transition-transform duration-700" 
             />

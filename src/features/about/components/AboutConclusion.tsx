@@ -20,13 +20,13 @@ export default function AboutClosing() {
           
           {/* 🌟 INSIDE CARD DECORATION (leaf3.png) 🌟 */}
           <img 
-            src="/leaf2.png" 
+            src="/leaf2.webp" 
             alt="Card Leaf Decoration" 
             className="absolute top-80 lg:top-68  right-0 lg:right-2 w-[100px] sm:w-[150px] lg:w-[280px] opacity-40 pointer-events-none object-contain translate-x-4 -translate-y-4"
           />
 
           <img 
-            src="/leaf3.png" 
+            src="/leaf3.webp" 
             alt="Card Leaf Decoration" 
             className="absolute top-80 lg:top-0  left-0 lg:-left-15 w-[100px] sm:w-[150px] lg:w-[220px] opacity-50 pointer-events-none object-contain translate-x-4 -translate-y-4"
           />

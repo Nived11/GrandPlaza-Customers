@@ -7,7 +7,7 @@ export default function AboutHero() {
       {/* Left Side Floating Decoration Image */}
       <div className="hidden sm:block absolute top-2 left-2 sm:left-25 h-full w-[80px] sm:w-[150px] lg:w-[200px] z-0 pointer-events-none opacity-90 rotate-12">
         <img 
-          src="/ourstoryleft.png" 
+          src="/ourstoryleft.webp" 
           alt="Decoration" 
           className="w-full h-full object-contain object-left drop-shadow-sm"
         />
@@ -45,7 +45,7 @@ export default function AboutHero() {
           <div className="absolute -top-4 -right-4 w-[220px] h-[130px] sm:relative sm:w-full sm:h-[180px] lg:h-[220px] lg:w-[80%] sm:-right-50 lg:-right-70 mt-0 flex justify-end z-0">
             
             <img 
-              src="/aboutbanner.png" 
+              src="/aboutbanner.webp" 
               alt="About Banner" 
               className="w-full h-full object-cover object-center lg:object-right opacity-90"
             />

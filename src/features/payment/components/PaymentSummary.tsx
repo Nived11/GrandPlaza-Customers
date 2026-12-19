@@ -1,5 +1,6 @@
 "use client";
 
+import { gstOn } from "@/features/cart/gst";
 import React, { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
 import { useRouter } from "next/navigation";
@@ -86,7 +87,9 @@ export default function PaymentSummary({
       ? 30
       : 0;
 
-  const totalPayable = itemsTotal + packingTotal + deliveryFee;
+  const gstPercent = Number((deliveryInfo as { gst_percent?: number } | null)?.gst_percent ?? 5);
+  const gstAmount = gstOn(itemsTotal + packingTotal, gstPercent);
+  const totalPayable = itemsTotal + packingTotal + gstAmount + deliveryFee;
 
   const isOutOfRadius = Boolean(deliveryInfo && deliveryInfo.is_within_radius === false);
   const isStoreClosed = Boolean(deliveryInfo && deliveryInfo.is_store_open === false);
@@ -236,6 +239,12 @@ export default function PaymentSummary({
           <div className="flex justify-between">
             <span>Packing Charges</span>
             <span className="font-semibold text-slate-800">₹{packingTotal.toFixed(2)}</span>
+          </div>
+        )}
+        {gstAmount > 0 && (
+          <div className="flex justify-between">
+            <span>GST ({gstPercent}%)</span>
+            <span className="font-semibold text-slate-800">₹{gstAmount.toFixed(2)}</span>
           </div>
         )}
         <div className="flex justify-between items-center">

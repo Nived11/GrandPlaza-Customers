@@ -73,7 +73,7 @@ export default function MenuGrid({
           >
             <div className="relative mb-4 h-20 w-20 opacity-70">
               <img
-                src="/leaf2.png"
+                src="/leaf2.webp"
                 alt=""
                 className="absolute inset-0 h-full w-full object-contain opacity-60"
               />
