@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { Package, ChevronRight } from "lucide-react";
 import type { Order } from "../hooks/useProfileHook";
 import { getStatusBadgeClass, formatStatusLabel } from "../utils/orderStatus";
+import PushAlertsButton from "@/components/PushAlertsButton";
 import OrderDetailModal from "./OrderDetailModal";
 import OrdersSkeleton from "./OrdersSkeleton";
 
@@ -37,6 +38,9 @@ export default function OrdersSection({ orders, loading }: OrdersSectionProps) {
 
   return (
     <>
+      <div className="flex items-center justify-end mb-3">
+        <PushAlertsButton />
+      </div>
       <div className="flex flex-col gap-4">
         {orders.map((order) => {
           const itemsPreview = order.items.map((item) => item.item_name).join(", ");

@@ -36,6 +36,16 @@ export const getOrderDetailApi = async (orderId: number) => {
 
 // ---- Auth ----
 export const logoutApi = async () => {
-  const response = await axiosInstance.post("/accounts/logout");
+  let fcmToken: string | null = null;
+  if (typeof window !== "undefined") {
+    try {
+      fcmToken = window.localStorage.getItem("ep_customer_fcm_token");
+      window.localStorage.removeItem("ep_customer_fcm_token");
+    } catch {}
+  }
+  const response = await axiosInstance.post(
+    "/accounts/logout",
+    fcmToken ? { fcm_token: fcmToken } : {}
+  );
   return response.data;
 };
