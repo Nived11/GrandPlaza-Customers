@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { extractErrorMessages } from "@/utils/extractErrorMessages";
+import { getPusherClient } from "@/lib/pusherClient";
 import { getProfileApi, updateProfileApi, getOrdersApi, logoutApi } from "../api/profileApi";
 import { persistor } from "@/redux/store";
 // Address state lives in features/address/hook/useAddressHook.ts — the
@@ -176,6 +177,50 @@ export const useProfileHook = () => {
 
   useEffect(() => {
     fetchProfile();
+  }, []);
+
+  // Keep customer's Orders list updated live via Pusher & tab visibility
+  useEffect(() => {
+    const pusher = getPusherClient();
+    const channel = pusher?.subscribe("orders-channel");
+
+    const handleStatusUpdated = (data: Partial<Order> & { id?: number }) => {
+      if (!data?.id) return;
+      setOrders((prev) => {
+        const exists = prev.some((o) => o.id === data.id);
+        if (!exists) return prev;
+        return prev.map((o) =>
+          o.id === data.id
+            ? {
+                ...o,
+                status: data.status ?? o.status,
+                payment_status: data.payment_status ?? o.payment_status,
+                delivery_boy: data.delivery_boy !== undefined ? data.delivery_boy : o.delivery_boy,
+                packed_at: data.packed_at !== undefined ? data.packed_at : o.packed_at,
+                packing_duration_mins:
+                  data.packing_duration_mins !== undefined
+                    ? data.packing_duration_mins
+                    : o.packing_duration_mins,
+                updated_at: data.updated_at ?? new Date().toISOString(),
+              }
+            : o
+        );
+      });
+    };
+
+    channel?.bind("order-status-updated", handleStatusUpdated);
+
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") {
+        fetchOrders();
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    return () => {
+      channel?.unbind("order-status-updated", handleStatusUpdated);
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
   }, []);
 
   return {
